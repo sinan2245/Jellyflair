@@ -73,6 +73,8 @@ patch_web() {
     rm -rf "$DEST.tmp" || return 1
     cp -R "$ORIG" "$DEST.tmp" || return 1
     make_logo || return 1
+    # Cache-busting: the logo URL carries a checksum, so browsers reload it when it changes
+    LOGOURL="$LOGOFILE?v=$(cksum "$DEST.tmp/$LOGOFILE" | cut -d' ' -f1)"
 
     # Configuration read by theme.js
     printf 'window.JELLYFLAIR_CONFIG={"name":"%s","initial":"%s","language":%s,"hero":%s,"heroCount":%s,"heroDelay":%s,"rail":%s,"preview":%s,"animations":%s,"badge":%s,"perRow":%s};\n' \
@@ -86,7 +88,7 @@ patch_web() {
     # The CSS: colors, logo, initial. (#b20710 = original dark red, replaced too)
     sed -e "s|#e50914|$ACCENT|gI" -e "s|#b20710|$ACCENT|gI" -e "s|229 9 20|$ACCENT_RGB|g" \
         -e "s|@@BG_RGB@@|$BG_RGB|g" -e "s|@@BG@@|$BACKGROUND|g" \
-        -e "s|data:@@LOGOMIME@@;base64,@@LOGO@@|$LOGOFILE|g" -e "s|@@LOGOFILE@@|$LOGOFILE|g" \
+        -e "s|data:@@LOGOMIME@@;base64,@@LOGO@@|$LOGOURL|g" -e "s|@@LOGOFILE@@|$LOGOURL|g" \
         -e "s|@@INITIAL@@|$(sedr "$INITIAL")|g" \
         "$SRC/src/theme.css" > "$DEST.tmp/jellyflair.css" || return 1
 
@@ -117,7 +119,8 @@ patch_icons() {
     else
         printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="%s"/><text x="50" y="76" text-anchor="middle" fill="%s" font-family="Impact,Haettenschweiler,Arial Narrow Bold,sans-serif" font-size="80" font-weight="900">%s</text></svg>\n' \
             "$BACKGROUND" "$ACCENT" "$(xml "$INITIAL")" > "$DEST.tmp/jellyflair-favicon.svg" || return 1
-        sed -i 's#</head>#<link rel="icon" type="image/svg+xml" href="jellyflair-favicon.svg"></head>#' "$f" || return 1
+        fv=$(cksum "$DEST.tmp/jellyflair-favicon.svg" | cut -d' ' -f1)
+        sed -i "s#</head>#<link rel=\"icon\" type=\"image/svg+xml\" href=\"jellyflair-favicon.svg?v=$fv\"></head>#" "$f" || return 1
     fi
     if [ -f "$DEST.tmp/manifest.json" ]; then
         n=$(sedr "$(js "$THEME_NAME")")

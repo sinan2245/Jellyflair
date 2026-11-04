@@ -20,7 +20,7 @@ B="$CFG/config/branding.xml"
 [ -f "$B" ] && cp -p "$B" "$B.bak-$(date +%Y%m%d-%H%M%S)"
 TMP=$(mktemp -d)
 docker exec "$C" cat /cache/web-jellyflair/jellyflair.css > "$TMP/css"
-LOGO=$(sed -n 's/.*url(\(jellyflair-logo\.[a-z]*\)).*/\1/p' "$TMP/css" | head -1)
+LOGO=$(grep -o 'jellyflair-logo\.[a-z]*' "$TMP/css" | head -1)
 [ -n "$LOGO" ] && docker exec "$C" cat "/cache/web-jellyflair/$LOGO" > "$TMP/logo"
 python3 -I - "$TMP" "$B" "$LOGO" <<'PY'
 import sys, base64, os, xml.etree.ElementTree as ET
@@ -28,7 +28,9 @@ tmp, b, logo = sys.argv[1:4]
 css = open(os.path.join(tmp, 'css'), encoding='utf-8').read()
 if logo:   # TV apps cannot reach the theme files: embed the logo
     mime = {'svg': 'image/svg+xml', 'png': 'image/png', 'webp': 'image/webp'}[logo.rsplit('.', 1)[1]]
-    css = css.replace(logo, 'data:%s;base64,%s' % (mime, base64.b64encode(open(os.path.join(tmp, 'logo'), 'rb').read()).decode()))
+    import re
+    data = 'data:%s;base64,%s' % (mime, base64.b64encode(open(os.path.join(tmp, 'logo'), 'rb').read()).decode())
+    css = re.sub(re.escape(logo) + r'(\?v=\d+)?', lambda m: data, css)
 ET.register_namespace('xsi', 'http://www.w3.org/2001/XMLSchema-instance')
 ET.register_namespace('xsd', 'http://www.w3.org/2001/XMLSchema')
 if os.path.exists(b):
