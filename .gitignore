@@ -1,0 +1,9 @@
+# Réglages et fichiers personnels : ne pas publier
+theme.conf
+jellyflair.compose.yml
+custom/*
+!custom/README.md
+*.bak*
+.DS_Store
+*.css.bak
+branding-css-avant-desinstallation-*.css

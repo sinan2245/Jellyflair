@@ -1,0 +1,14 @@
+# Exemple complet : Jellyfin officiel + Jellyflair.
+# (Si tu as déjà un compose, utilise plutôt install.sh : il génère un fichier à ajouter.)
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    ports: ["8096:8096"]
+    entrypoint: ["/bin/sh", "/jellyflair/src/start.sh"]   # ← le thème
+    volumes:
+      - ./jellyfin/config:/config
+      - ./jellyfin/cache:/cache          # le thème y écrit une copie de l'interface web
+      - /chemin/vers/tes/medias:/media:ro
+      - /chemin/vers/jellyflair:/jellyflair:ro   # ← ce dépôt

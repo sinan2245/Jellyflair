@@ -1,0 +1,1598 @@
+/* =====================================================================
+   Jellyflair : thème « streaming » pour Jellyfin (testé 12.2)
+   Relevé sur le DOM réel de jellyfin-web 12.2 (interface MUI).
+   À coller dans : Tableau de bord → Général → Code CSS personnalisé
+   (ou via appliquer-css.sh). Fonctionne seul ; jellyflair.js ajoute la
+   bannière d'accueil et le logo des fiches quand il est chargé.
+
+   Repères : .layout-desktop (ordinateur), .layout-mobile (téléphone,
+   tablette), .layout-tv (TV / télécommande). Les effets de survol ne
+   s'appliquent qu'aux appareils avec souris (@media (hover: hover)).
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. Couleurs et police
+   --------------------------------------------------------------------- */
+:root,
+:root[data-theme],
+[data-theme] {
+  --jf-palette-primary-main: #e50914 !important;
+  --jf-palette-primary-mainChannel: 229 9 20 !important;
+  --jf-palette-primary-dark: #b20710 !important;
+  --jf-palette-primary-contrastText: #fff !important;
+  --jf-palette-secondary-main: #fff !important;
+  --jf-palette-secondary-mainChannel: 255 255 255 !important;
+  --jf-palette-secondary-contrastText: #000 !important;
+  --jf-palette-background-default: @@BG@@ !important;
+  --jf-palette-background-defaultChannel: @@BG_RGB@@ !important;
+  --jf-palette-background-paper: #181818 !important;
+  --jf-palette-background-paperChannel: 24 24 24 !important;
+  --jf-palette-text-primary: #fff !important;
+  --jf-palette-AppBar-defaultBg: @@BG@@ !important;
+  --jf-palette-AppBar-transparentBg: transparent !important;
+  --jf-palette-AppBar-gradient: none !important;
+  --jf-palette-Button-inheritContainedBg: rgba(109, 109, 109, 0.7) !important;
+  --jf-palette-Button-inheritContainedHoverBg: rgba(109, 109, 109, 0.4) !important;
+  --jf-card-borderRadius: 4px !important;
+
+  --sf-rouge: #e50914;
+  --sf-fond: @@BG@@;
+  --sf-gris: #b3b3b3;
+  --sf-gris-fonce: #808080;
+  --sf-marge: 3.3vw;
+  --sf-police: "Netflix Sans", "Helvetica Neue", Helvetica, Arial, "Noto Sans", sans-serif;
+}
+
+html,
+body,
+.MuiTypography-root,
+.MuiButton-root,
+.emby-button,
+.emby-input,
+.emby-select,
+.emby-textarea {
+  font-family: var(--sf-police) !important;
+}
+
+html,
+.backgroundContainer,
+.backgroundContainer.withBackdrop {
+  background-color: var(--sf-fond) !important;
+  background-image: none !important;
+}
+
+::selection {
+  background: var(--sf-rouge);
+  color: #fff;
+}
+
+.sf-hidden {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------
+   2. Barre du haut (interface MUI) : logo, liens texte, avatar carré
+   --------------------------------------------------------------------- */
+.MuiAppBar-root {
+  background-color: transparent !important;
+  background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75) 10%, rgba(0, 0, 0, 0)) !important;
+  box-shadow: none !important;
+  transition: background-color 400ms ease !important;
+}
+.MuiAppBar-root.MuiPaper-elevation1,
+.MuiAppBar-root.MuiPaper-elevation2,
+.MuiAppBar-root.MuiPaper-elevation4 {
+  background-color: var(--sf-fond) !important;
+  background-image: none !important;
+}
+
+/* Logo : remplace l'icône Jellyfin + le nom du serveur */
+.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a[href="#/"] {
+  flex: 0 0 auto;
+  width: 112px;
+  min-width: 112px !important;
+  height: 36px;
+  margin-right: 1.2em !important;
+  padding: 0 !important;
+  font-size: 0 !important;
+  color: transparent !important;
+  background: url("data:@@LOGOMIME@@;base64,@@LOGO@@") left center / contain no-repeat !important;
+}
+.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a[href="#/"] .MuiButton-startIcon {
+  display: none !important;
+}
+
+/* Liens Favoris / Films / Séries */
+.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href="#/"]) {
+  min-width: 0 !important;
+  padding: 0.3em 0.75em !important;
+  font-size: 0.9rem !important;
+  font-weight: 400 !important;
+  text-transform: none !important;
+  color: #e5e5e5 !important;
+  background: none !important;
+  white-space: nowrap;
+  transition: color 300ms ease;
+}
+.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a .MuiButton-startIcon {
+  display: none !important;
+}
+
+.MuiAppBar-root .MuiIconButton-root {
+  color: #fff !important;
+}
+.MuiAppBar-root .MuiAvatar-root {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 4px !important;
+  background-color: var(--sf-rouge) !important;
+}
+
+/* Ancienne barre (pages de connexion, TV) */
+.skinHeader,
+.skinHeader.semiTransparent {
+  background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75) 10%, rgba(0, 0, 0, 0)) !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+.skinHeader.skinHeader-withBackground {
+  background-color: var(--sf-fond) !important;
+  background-image: none !important;
+}
+.pageTitleWithDefaultLogo {
+  width: 112px !important;
+  height: 36px !important;
+  background: url("data:@@LOGOMIME@@;base64,@@LOGO@@") left center / contain no-repeat !important;
+}
+
+/* ---------------------------------------------------------------------
+   3. Accueil : rangées façon catalogue
+   --------------------------------------------------------------------- */
+
+/* Tuiles « Mes médias » masquées : Films / Séries sont dans la barre du haut */
+.homePage .verticalSection:has(.card[data-type="CollectionFolder"]),
+.homePage .homeLibraryButtonContainer {
+  display: none !important;
+}
+
+/* Pas de texte sous les vignettes (le logo du film est déjà sur l'image) */
+.homePage .cardText,
+.homePage .cardFooter {
+  display: none !important;
+}
+.homePage .cardBox-bottompadded {
+  margin-bottom: 0 !important;
+}
+
+.homePage .verticalSection {
+  margin-bottom: 0.6em !important;
+}
+.homePage .sectionTitle,
+.homePage .sectionTitle-cards {
+  font-size: clamp(1.05em, 1.4vw, 1.6em) !important;
+  font-weight: 700 !important;
+  color: #e5e5e5 !important;
+  margin: 0 !important;
+}
+.homePage .sectionTitleContainer {
+  margin-bottom: 0.2em !important;
+}
+
+/* Vignettes rapprochées */
+.homePage .itemsContainer > .card > .cardBox {
+  margin-left: 0 !important;
+  margin-right: 0.25vw !important;
+}
+
+/* Barres de défilement des rangées masquées */
+.emby-scroller {
+  scrollbar-width: none !important;
+}
+.emby-scroller::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------
+   4. Vignettes (partout)
+   --------------------------------------------------------------------- */
+.cardScalable,
+.cardImageContainer,
+.cardContent {
+  border-radius: 4px !important;
+  overflow: hidden;
+}
+.cardText {
+  color: var(--sf-gris) !important;
+}
+.cardText-first {
+  color: #fff !important;
+}
+
+/* Progression : fine barre rouge */
+.innerCardFooter {
+  background: none !important;
+}
+.itemProgressBar {
+  height: 0.22em !important;
+  background-color: #4d4d4d !important;
+}
+.itemProgressBarForeground {
+  background-color: var(--sf-rouge) !important;
+}
+.playedIndicator,
+.countIndicator {
+  background-color: var(--sf-rouge) !important;
+  color: #fff !important;
+}
+
+/* Boutons sur la vignette : ronds, cerclés */
+.cardOverlayContainer {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0) 55%) !important;
+}
+.cardOverlayButton {
+  background-color: rgba(42, 42, 42, 0.6) !important;
+  border: 2px solid rgba(255, 255, 255, 0.5) !important;
+  border-radius: 50% !important;
+}
+
+/* Zoom au survol : uniquement avec une souris (sinon il reste « collé »
+   sur téléphone après un appui) */
+@media (hover: hover) and (pointer: fine) {
+  .homePage .emby-scroller {
+    padding-top: 1.6em !important;
+    padding-bottom: 1.6em !important;
+    margin-top: -1.6em !important;
+    margin-bottom: -1.6em !important;
+  }
+  .cardBox {
+    transition: transform 300ms cubic-bezier(0.5, 0, 0.1, 1) 150ms,
+                box-shadow 300ms ease 150ms !important;
+  }
+  .homePage .card:hover {
+    position: relative;
+    z-index: 10;
+  }
+  .homePage .card:hover .cardBox {
+    transform: scale(1.18);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
+  }
+  .homePage .itemsContainer > .card:first-child .cardBox {
+    transform-origin: left center;
+  }
+  .homePage .itemsContainer > .card:last-child .cardBox {
+    transform-origin: right center;
+  }
+  .cardOverlayButton:hover {
+    border-color: #fff !important;
+  }
+}
+
+/* Clavier / télécommande : cadre blanc net */
+.card:focus-visible .cardScalable,
+.layout-tv .card:focus .cardScalable {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------
+   5. Bannière d'accueil (créée par jellyflair.js)
+   --------------------------------------------------------------------- */
+.sf-hero {
+  position: relative;
+  height: min(56.25vw, 78vh);
+  min-height: 22em;
+  overflow: hidden;
+  background: var(--sf-fond);
+  color: #fff;
+}
+.sf-hero-bg,
+.sf-hero-shade {
+  position: absolute;
+  inset: 0;
+}
+.sf-hero-bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.sf-hero-bg img.sf-on {
+  opacity: 1;
+}
+.sf-hero-shade {
+  background:
+    linear-gradient(to top, var(--sf-fond) 0%, rgba(0, 0, 0, 0.55) 18%, rgba(0, 0, 0, 0) 45%),
+    linear-gradient(77deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.35) 38%, rgba(0, 0, 0, 0) 62%);
+}
+.sf-hero-content {
+  position: absolute;
+  left: var(--sf-marge);
+  bottom: 32%;
+  width: min(36vw, 36em);
+  z-index: 2;
+}
+.sf-hero-content.sf-in {
+  animation: sf-apparait 700ms ease both;
+}
+@keyframes sf-apparait {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.sf-hero-logo {
+  display: block;
+  max-width: 100%;
+  max-height: 13vw;
+  width: auto;
+  height: auto;
+  margin-bottom: 1.2vw;
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.55));
+}
+.sf-hero-title {
+  margin: 0 0 0.3em;
+  font-size: clamp(1.8em, 4vw, 4.2em);
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.sf-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2em 1em;
+  margin-bottom: 0.7em;
+  font-size: clamp(0.85em, 1.05vw, 1.25em);
+  font-weight: 500;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.sf-sep {
+  display: inline-block;
+  width: 0.6em;
+}
+.sf-dot {
+  margin: 0 0.4em;
+  color: #646464;
+}
+.sf-hero-rating {
+  padding: 0 0.4em;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  font-size: 0.85em;
+}
+.sf-hero-overview {
+  margin: 0 0 1.4vw;
+  font-size: clamp(0.9em, 1.2vw, 1.4em);
+  line-height: 1.4;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sf-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em;
+}
+.sf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.5em 1.7em 0.5em 1.3em;
+  border: 0;
+  border-radius: 4px;
+  font: 700 clamp(1em, 1.2vw, 1.35em) var(--sf-police);
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.sf-btn svg {
+  width: 1.5em;
+  height: 1.5em;
+  flex: 0 0 auto;
+}
+.sf-btn-play {
+  background: #fff;
+  color: #000;
+}
+.sf-btn-info {
+  background: rgba(109, 109, 109, 0.7);
+  color: #fff;
+}
+@media (hover: hover) {
+  .sf-btn-play:hover { background: rgba(255, 255, 255, 0.75); }
+  .sf-btn-info:hover { background: rgba(109, 109, 109, 0.4); }
+}
+.sf-btn:focus-visible,
+.layout-tv .sf-btn:focus {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.layout-tv .sf-btn:focus {
+  transform: scale(1.08);
+}
+
+.sf-hero-dots {
+  position: absolute;
+  right: var(--sf-marge);
+  bottom: 32%;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+}
+.sf-hero-dot {
+  width: 14px;
+  height: 3px;
+  padding: 0;
+  border: 0;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+.sf-hero-dot.sf-on {
+  background: #fff;
+}
+
+/* Les rangées remontent sur le bas de la bannière */
+#homeTab > .sf-hero ~ .sections {
+  position: relative;
+  z-index: 3;
+  margin-top: -9vw;
+}
+
+/* ---------------------------------------------------------------------
+   6. Fiche film / série
+   --------------------------------------------------------------------- */
+
+/* Le logo absolu d'origine se superposait aux infos selon la taille
+   d'écran : il est masqué, jellyflair.js le remet dans le flux. */
+.itemDetailPage .detailLogo {
+  display: none !important;
+}
+.sf-detail-logo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(34vw, 30em);
+  max-height: 20vh;
+  margin: 0 0 0.8em;
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.6));
+}
+
+/* Image de fond de la fiche : posée par jellyflair.js (.sf-detail-backdrop).
+   Le fond d'origine de Jellyfin (couche fixe, voilée et chargée tardivement)
+   est masqué tant que la nôtre est en place ; .itemBackdrop ne sert plus que
+   d'espace réservé, ce qui évite tout saut de mise en page. */
+.itemDetailPage {
+  position: relative;
+  isolation: isolate;
+}
+body.sf-on-detail .backdropContainer {
+  display: none !important;
+}
+.itemDetailPage .itemBackdrop {
+  background-image: none !important;
+  animation: none !important;
+}
+.sf-detail-backdrop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 80vh;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--sf-fond);
+  pointer-events: none;
+}
+.sf-detail-backdrop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+.sf-detail-backdrop img.sf-loaded {
+  opacity: 1;
+}
+.sf-detail-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--sf-fond) 0%, rgba(0, 0, 0, 0.55) 22%, rgba(0, 0, 0, 0) 50%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.25) 35%, rgba(0, 0, 0, 0) 60%);
+}
+
+.itemDetailPage h1.itemName,
+.itemDetailPage h1.parentName {
+  font-size: clamp(1.8em, 3vw, 3em) !important;
+  font-weight: 700 !important;
+  color: #fff !important;
+  white-space: normal !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.itemDetailPage .itemMiscInfo-primary {
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+.itemDetailPage .overview {
+  max-width: 46em;
+  font-size: 1.1em;
+  line-height: 1.5;
+  color: #fff !important;
+}
+
+/* Boutons : « Lecture » blanc avec libellé, les autres ronds */
+.itemDetailPage .mainDetailButtons {
+  margin: 0.6em 0 0.4em !important;
+  gap: 0.6em;
+  flex-wrap: wrap;
+}
+.itemDetailPage .mainDetailButtons .detailButton {
+  margin: 0 !important;
+  padding: 0.45em !important;
+  border: 2px solid rgba(255, 255, 255, 0.5) !important;
+  border-radius: 50% !important;
+  background-color: rgba(42, 42, 42, 0.6) !important;
+  color: #fff !important;
+}
+.itemDetailPage .mainDetailButtons .btnPlay {
+  padding: 0.55em 1.8em 0.55em 1.3em !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background-color: #fff !important;
+  color: #000 !important;
+}
+.itemDetailPage .mainDetailButtons .btnPlay .detailButton-content {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.35em;
+}
+.itemDetailPage .mainDetailButtons .btnPlay .detailButton-icon {
+  color: #000 !important;
+  font-size: 1.9em;
+}
+.itemDetailPage .mainDetailButtons .btnPlay .detailButton-content::after {
+  content: var(--sf-txt-play, "Play");
+  font-size: 1.15em;
+  font-weight: 700;
+  color: #000;
+}
+@media (hover: hover) {
+  .itemDetailPage .mainDetailButtons .detailButton:hover {
+    border-color: #fff !important;
+  }
+  .itemDetailPage .mainDetailButtons .btnPlay:hover {
+    background-color: rgba(255, 255, 255, 0.75) !important;
+  }
+}
+.layout-tv .itemDetailPage .mainDetailButtons .detailButton:focus {
+  border-color: #fff !important;
+  background-color: #fff !important;
+  color: #000 !important;
+  transform: scale(1.1);
+}
+
+/* Listes d'épisodes */
+.itemDetailPage .listItem {
+  border-bottom: 1px solid #404040;
+  border-radius: 0 !important;
+}
+
+/* --- Ordinateur et TV : image plein écran, infos posées dessus --- */
+.layout-desktop .itemDetailPage .itemBackdrop,
+.layout-tv .itemDetailPage .itemBackdrop {
+  height: 80vh !important;
+  background-attachment: scroll !important;
+}
+.layout-desktop .itemDetailPage .detailRibbon,
+.layout-tv .itemDetailPage .detailRibbon {
+  display: block !important;
+  height: auto !important;
+  margin-top: -38vh !important;
+  padding-left: var(--sf-marge) !important;
+  padding-right: var(--sf-marge) !important;
+  background: none !important;
+  position: relative;
+  z-index: 2;
+}
+.layout-desktop .itemDetailPage .infoWrapper,
+.layout-tv .itemDetailPage .infoWrapper {
+  width: 100%;
+}
+.layout-desktop .itemDetailPage .detailPagePrimaryContainer > .detailImageContainer,
+.layout-tv .itemDetailPage .detailPagePrimaryContainer > .detailImageContainer {
+  display: none !important;
+}
+.layout-desktop .itemDetailPage .detailPagePrimaryContent,
+.layout-desktop .itemDetailPage .detailPageSecondaryContainer,
+.layout-tv .itemDetailPage .detailPagePrimaryContent,
+.layout-tv .itemDetailPage .detailPageSecondaryContainer {
+  padding-left: var(--sf-marge) !important;
+  padding-right: var(--sf-marge) !important;
+}
+
+/* --- Téléphone : grande image en haut (fondue vers le fond), infos dessous --- */
+.layout-mobile .itemDetailPage .itemBackdrop {
+  display: block !important;
+  height: 56vh !important;
+  min-height: 18em;
+  margin-top: -48px !important;           /* passe sous la barre du haut */
+}
+.layout-mobile .sf-detail-backdrop {
+  height: calc(56vh - 48px + 48px);
+  min-height: 18em;
+}
+.layout-mobile .sf-detail-backdrop img {
+  object-position: center top;
+}
+.layout-mobile .sf-detail-backdrop::after {
+  background: linear-gradient(to top, var(--sf-fond) 0%, rgba(0, 0, 0, 0.65) 22%, rgba(0, 0, 0, 0) 55%);
+}
+/* L'affiche reste visible, posée en bas à gauche de l'image */
+.layout-mobile .itemDetailPage .detailImageContainer {
+  display: block !important;
+}
+.layout-mobile .itemDetailPage .detailImageContainer .card {
+  max-width: 28vw;
+  z-index: 3;
+}
+.layout-mobile .itemDetailPage .detailRibbon {
+  display: block !important;
+  height: auto !important;
+  margin-top: -9vh !important;
+  padding: 0 1em !important;
+  background: none !important;
+  position: relative;
+  z-index: 2;
+}
+.layout-mobile .itemDetailPage h1.itemName,
+.layout-mobile .itemDetailPage h1.parentName {
+  text-align: center;
+}
+.layout-mobile .sf-detail-logo {
+  max-width: 70vw;
+  max-height: 22vw;
+  margin: 0 auto 0.6em;
+  object-position: center bottom;
+}
+.layout-mobile .itemDetailPage .mainDetailButtons {
+  justify-content: center;
+}
+.layout-mobile .itemDetailPage .mainDetailButtons .btnPlay {
+  flex: 1 1 100%;
+  justify-content: center;
+  min-height: 44px;
+}
+.layout-mobile .itemDetailPage .mainDetailButtons .btnPlay .detailButton-content {
+  justify-content: center;
+}
+.layout-mobile .itemDetailPage .mainDetailButtons .detailButton:not(.btnPlay) {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* ---------------------------------------------------------------------
+   7. Connexion : « Qui est-ce ? »
+   --------------------------------------------------------------------- */
+#loginPage {
+  background: var(--sf-fond) !important;
+}
+#loginPage .visualLoginForm h1 {
+  margin-top: 1.5em !important;
+  font-size: clamp(1.8em, 3.5vw, 3.2em) !important;
+  font-weight: 500 !important;
+  color: #fff !important;
+}
+#loginPage .visualLoginForm .cardBox {
+  border: 3px solid transparent;
+  border-radius: 6px;
+  transition: border-color 150ms ease !important;
+  transform: none !important;
+}
+#loginPage .visualLoginForm .card:focus-within .cardBox,
+#loginPage .visualLoginForm .card:focus .cardBox {
+  border-color: #fff;
+}
+#loginPage .visualLoginForm .cardText {
+  color: var(--sf-gris-fonce) !important;
+  font-size: 1.15em;
+}
+#loginPage .readOnlyContent button.raised {
+  background: transparent !important;
+  border: 1px solid var(--sf-gris-fonce) !important;
+  border-radius: 0 !important;
+  color: var(--sf-gris-fonce) !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+@media (hover: hover) {
+  #loginPage .visualLoginForm .card:hover .cardBox { border-color: #fff; }
+  #loginPage .visualLoginForm .card:hover .cardText { color: #fff !important; }
+  #loginPage .readOnlyContent button.raised:hover {
+    border-color: #fff !important;
+    color: #fff !important;
+  }
+}
+#loginPage .manualLoginForm {
+  max-width: 28em;
+  margin-top: 4em !important;
+  padding: 2.5em 3em 3em;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.75);
+}
+#loginPage .manualLoginForm .sectionTitle {
+  font-size: 2em !important;
+  font-weight: 700 !important;
+}
+#loginPage .manualLoginForm .button-submit {
+  border-radius: 4px !important;
+  background: var(--sf-rouge) !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+.layout-mobile #loginPage .manualLoginForm {
+  margin-top: 1em !important;
+  padding: 1.5em 1.2em 2em;
+}
+
+/* ---------------------------------------------------------------------
+   8. Lecteur vidéo
+   --------------------------------------------------------------------- */
+.mdl-slider {
+  color: var(--sf-rouge) !important;
+}
+.mdl-slider-background-lower,
+.playbackProgress > div,
+.sliderMarker.watched,
+.iconOsdProgressInner {
+  background-color: var(--sf-rouge) !important;
+}
+.mdl-slider::-webkit-slider-thumb {
+  background: var(--sf-rouge) !important;
+}
+.mdl-slider::-moz-range-thumb {
+  background: var(--sf-rouge) !important;
+}
+.videoOsdBottom {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0)) !important;
+}
+.sliderBubble {
+  border-radius: 2px;
+  background: #262626 !important;
+}
+
+/* ---------------------------------------------------------------------
+   9. Restes du bleu Jellyfin (#00a4dc) codés en dur
+   --------------------------------------------------------------------- */
+.button-accent-flat {
+  color: var(--sf-rouge) !important;
+}
+.listItemIcon:not(.listItemIcon-transparent),
+.subtitleFeaturePillow,
+.lyricsFeaturePillow,
+.mdl-radio__focus-circle,
+.mdl-switch__input:checked + .mdl-switch__label + .mdl-switch__trackContainer > .mdl-switch__thumb {
+  background: var(--sf-rouge) !important;
+}
+.mdl-spinner__layer-1,
+.mdl-spinner__layer-2,
+.mdl-spinner__layer-3,
+.mdl-spinner__layer-4 {
+  border-color: var(--sf-rouge) !important;
+}
+progress::-webkit-progress-value {
+  background-color: var(--sf-rouge) !important;
+}
+progress::-moz-progress-bar {
+  background-color: var(--sf-rouge) !important;
+}
+
+/* ---------------------------------------------------------------------
+   10. Formulaires, menu, barres de défilement
+   --------------------------------------------------------------------- */
+.emby-input,
+.emby-select-withcolor,
+.emby-textarea {
+  border-radius: 4px !important;
+  background-color: #333 !important;
+}
+.navMenuOption-selected {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+* {
+  scrollbar-color: #444 var(--sf-fond);
+}
+
+/* ---------------------------------------------------------------------
+   11. Ordinateur : 6 vignettes paysage / 7 affiches par ligne
+   --------------------------------------------------------------------- */
+@media (min-width: 50em) {
+  .layout-desktop .homePage .overflowBackdropCard {
+    width: 15.5vw !important;
+  }
+  .layout-desktop .homePage .overflowPortraitCard {
+    width: 13.2vw !important;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   12. Téléphone : bannière en hauteur, logo réduit
+   --------------------------------------------------------------------- */
+@media (max-width: 50em) {
+  .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a[href="#/"] {
+    width: 86px;
+    min-width: 86px !important;
+    margin-right: 0.4em !important;
+  }
+  .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href="#/"]) {
+    padding: 0.3em 0.45em !important;
+    font-size: 0.8rem !important;
+  }
+  .sf-hero {
+    width: 100vw;
+    max-width: 100vw;
+    margin-left: calc(50% - 50vw);        /* plein bord, même si le parent a des marges */
+    margin-right: 0;
+    height: 72vh;
+    height: 72svh;
+    min-height: 26em;
+  }
+  .sf-hero-bg img {
+    left: 0;
+    right: 0;
+  }
+  .sf-hero-bg img {
+    object-position: center top;
+  }
+  .sf-hero-shade {
+    background: linear-gradient(to top, var(--sf-fond) 0%, rgba(0, 0, 0, 0.7) 30%, rgba(0, 0, 0, 0) 60%);
+  }
+  .sf-hero-content {
+    left: 1em;
+    right: 1em;
+    bottom: 2.2em;
+    width: auto;
+    text-align: center;
+  }
+  .sf-hero-logo {
+    max-height: 26vw;
+    max-width: 75%;
+    margin: 0 auto 0.8em;
+    object-position: center bottom;
+  }
+  .sf-hero-meta {
+    justify-content: center;
+  }
+  .sf-hero-overview {
+    display: none;
+  }
+  .sf-hero-actions {
+    justify-content: center;
+  }
+  .sf-btn {
+    flex: 1 1 0;
+    justify-content: center;
+    max-width: 12em;
+    padding: 0.5em 1em;
+  }
+  .sf-hero-dots {
+    display: none;
+  }
+  #homeTab > .sf-hero ~ .sections {
+    margin-top: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   13. Animations réduites si le système le demande
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .sf-detail-backdrop img,
+  .cardBox,
+  .MuiAppBar-root,
+  .sf-hero-bg img,
+  .sf-btn {
+    transition: none !important;
+  }
+  .sf-hero-content.sf-in {
+    animation: none;
+  }
+  .homePage .card:hover .cardBox {
+    transform: none !important;
+  }
+}
+
+
+/* ---------------------------------------------------------------------
+   Refonte v2 : connexion, apparition douce, accessibilité
+   --------------------------------------------------------------------- */
+#loginPage .manualLoginForm {
+  width: min(100% - 2em, 28em);
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#loginPage .manualLoginForm .sectionTitle {
+  color: #fff !important;
+}
+#loginPage .readOnlyContent {
+  width: min(100% - 2em, 28em);
+  margin-left: auto;
+  margin-right: auto;
+}
+#loginPage .readOnlyContent button.raised {
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 0.6em;
+}
+#loginPage .manualLoginForm .emby-input {
+  min-height: 44px;
+}
+.sf-hero {
+  animation: sf-fondu 500ms ease both;
+}
+@keyframes sf-fondu {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.sf-hero-bg img {
+  background: var(--sf-fond);
+}
+.sf-btn:focus-visible,
+.sf-hero-dot:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-hero { animation: none; }
+}
+
+/* ---------------------------------------------------------------------
+   Refonte v3 : bibliothèques, recherche, fiches
+   --------------------------------------------------------------------- */
+/* Index A-Z : bruit visuel absent de Netflix */
+.alphaPicker,
+.alphaPicker-fixed {
+  display: none !important;
+}
+
+/* Grilles (bibliothèques, recherche, personnes) : titres à gauche, discrets */
+.cardTextCentered {
+  text-align: left !important;
+}
+.itemsContainer.vertical-wrap .cardText,
+.searchResults .cardText {
+  padding-left: 0.1em;
+  padding-right: 0.1em;
+  color: var(--sf-gris) !important;
+  font-size: 0.9em;
+}
+.itemsContainer.vertical-wrap .cardText-first,
+.searchResults .cardText-first {
+  color: #fff !important;
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .itemsContainer.vertical-wrap .card .cardBox,
+  .searchResults .card .cardBox {
+    transition: transform 250ms ease, box-shadow 250ms ease !important;
+  }
+  .itemsContainer.vertical-wrap .card:hover .cardBox,
+  .searchResults .card:hover .cardBox {
+    transform: scale(1.05);
+    z-index: 2;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
+  }
+}
+
+/* Recherche : champ net, sans cadre lourd */
+.searchFields .emby-input,
+.searchfields-txtSearch {
+  min-height: 48px;
+  padding: 0 1em !important;
+  border: 0 !important;
+  border-bottom: 2px solid var(--sf-gris-fonce) !important;
+  border-radius: 4px 4px 0 0 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #fff !important;
+  font-size: 1.15em;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.searchFields .emby-input:focus,
+.searchfields-txtSearch:focus {
+  border-bottom-color: var(--sf-rouge) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  outline: none;
+}
+.searchfields-icon {
+  color: var(--sf-gris) !important;
+}
+.searchResults .sectionTitle,
+.searchResults h2 {
+  font-weight: 700 !important;
+  color: #fff !important;
+}
+
+/* Fiches : on retire les étiquettes (longues, en anglais) pour aérer */
+.itemDetailPage .itemTags {
+  display: none !important;
+}
+.itemDetailPage .detailSectionContent a,
+.itemDetailPage .detailsGroupItem a {
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .itemDetailPage .detailsGroupItem a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+}
+/* Distribution : vignettes un peu plus compactes */
+.itemDetailPage .personCard .cardBox {
+  width: 100%;
+}
+.itemDetailPage .detailVerticalSection .sectionTitle {
+  font-size: 1.3em;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .itemsContainer.vertical-wrap .card:hover .cardBox,
+  .searchResults .card:hover .cardBox { transform: none; }
+}
+
+/* ---------------------------------------------------------------------
+   Connexion : mur d'affiches (créé par jellyflair.js)
+   --------------------------------------------------------------------- */
+.sf-wall {
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  transform: rotate(-9deg);
+  opacity: 0.5;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sf-wall img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #222;
+}
+.sf-wall::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.92) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.3) 30%, rgba(0, 0, 0, 0.3) 70%, rgba(0, 0, 0, 0.95));
+  transform: rotate(9deg) scale(1.6);
+}
+body.sf-on-login #loginPage {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
+body.sf-on-login .backgroundContainer {
+  background: transparent !important;
+}
+body.sf-on-login #loginPage .manualLoginForm {
+  background: rgba(0, 0, 0, 0.78);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 600px) {
+  .sf-wall { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); opacity: 0.4; }
+}
+
+/* Connexion : boutons secondaires lisibles par-dessus le mur d'affiches */
+body.sf-on-login #loginPage .readOnlyContent button.raised {
+  background: rgba(0, 0, 0, 0.78) !important;
+  color: #d0d0d0 !important;
+  border-color: #6d6d6d !important;
+}
+@media (hover: hover) {
+  body.sf-on-login #loginPage .readOnlyContent button.raised:hover {
+    color: #fff !important;
+    border-color: #fff !important;
+  }
+}
+
+/* Correctifs : index A-Z (classe MUI réelle) et formulaire de connexion sur petits écrans */
+[class*="alphaPicker"] {
+  display: none !important;
+}
+#loginPage .manualLoginForm {
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  #loginPage .manualLoginForm {
+    width: calc(100% - 2em);
+    margin-top: 1.5em !important;
+    padding: 1.5em 1.2em 2em;
+  }
+  #loginPage .readOnlyContent {
+    width: calc(100% - 2em);
+  }
+}
+
+/* Écran de démarrage : logo Jellyflair à la place du logo Jellyfin (bureau et mobile) */
+.splashLogo,
+.splashLogo:not(.x) {
+    background-image: url(@@LOGOFILE@@) !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    width: min(60vw, 420px) !important;
+    height: 20% !important;
+}
+
+
+/* =====================================================================
+   Refonte « Netflix TV » : barre latérale, bannière détaillée,
+   vignettes larges avec cadre blanc (d'après l'interface TV de Netflix)
+   ===================================================================== */
+
+/* --- Barre latérale gauche (créée par jellyflair.js, ordinateur seulement) --- */
+.sf-rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1250;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  width: 88px;
+  background: var(--sf-fond);
+}
+body.sf-rail-on .sf-rail {
+  display: flex;
+}
+body.sf-rail-on #reactRoot {
+  box-sizing: border-box;
+  padding-left: 88px;
+}
+body.sf-rail-on .MuiAppBar-root {
+  left: 88px !important;
+  width: calc(100% - 88px) !important;
+}
+/* Les liens texte de la barre du haut sont remplacés par la barre latérale */
+body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href="#/"]) {
+  display: none !important;
+}
+.sf-rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 76px;
+  color: #8c8c8c;
+  transition: color 150ms ease;
+}
+.sf-rail-item svg {
+  width: 26px;
+  height: 26px;
+}
+.sf-rail-item.sf-active {
+  color: #fff;
+}
+.sf-rail-item.sf-active::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--sf-rouge);
+}
+@media (hover: hover) {
+  .sf-rail-item:hover { color: #fff; }
+}
+.sf-rail-item:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+
+/* --- Bannière : étiquette, méta, accroche, résumé --- */
+.sf-hero-content {
+  width: min(46vw, 48em);
+}
+.sf-hero-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  margin-bottom: 0.5vw;
+  font-size: clamp(0.7em, 0.95vw, 1.1em);
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.sf-badge {
+  display: inline-block;
+  color: var(--sf-rouge);
+  font: 900 2em/1 Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 0;
+  transform: scaleX(0.8);
+  transform-origin: left center;
+}
+.sf-hero-meta {
+  gap: 0.3em 0.9em;
+  font-weight: 500;
+}
+.sf-hero-meta > span {
+  display: inline-block;
+}
+.sf-match {
+  color: #46d369;
+  font-weight: 700;
+}
+.sf-hero-rating {
+  padding: 0.05em 0.55em;
+  border: 0;
+  border-radius: 2px;
+  background: rgba(110, 110, 110, 0.75);
+  font-size: 0.95em;
+  font-weight: 700;
+}
+.sf-hero-quality {
+  display: inline-block;
+  padding: 0 0.4em;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 3px;
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.sf-hero-tagline {
+  margin: 0 0 0.35em;
+  font-size: clamp(1.05em, 1.6vw, 1.9em);
+  font-weight: 700;
+  line-height: 1.25;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.sf-hero-tagline[hidden] {
+  display: none;
+}
+.sf-hero-overview {
+  color: #b9b9b9;
+  font-size: clamp(0.95em, 1.45vw, 1.7em);
+  font-weight: 500;
+  line-height: 1.38;
+  -webkit-line-clamp: 4;
+}
+.sf-hero-shade {
+  background:
+    linear-gradient(to top, var(--sf-fond) 0%, rgba(0, 0, 0, 0.55) 18%, rgba(0, 0, 0, 0) 45%),
+    linear-gradient(77deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0) 66%);
+}
+
+/* --- Rangées : grandes vignettes paysage, 5 par écran --- */
+@media (min-width: 50em) {
+  .layout-desktop .homePage .overflowBackdropCard {
+    width: calc((100vw - 88px - 4vw) / var(--sf-per-row, 5.25)) !important;
+  }
+  .layout-desktop .homePage .overflowPortraitCard {
+    width: calc((100vw - 88px - 4vw) / calc(var(--sf-per-row, 5.25) + 2)) !important;
+  }
+}
+.homePage .sectionTitle,
+.homePage .sectionTitle-cards {
+  font-size: clamp(1.1em, 1.7vw, 1.9em) !important;
+  color: #fff !important;
+}
+
+/* Pastille « S » rouge en haut à gauche de chaque vignette */
+.homePage .cardScalable::before {
+  content: "@@INITIAL@@";
+  position: absolute;
+  top: 0.3em;
+  left: 0.5em;
+  z-index: 3;
+  color: var(--sf-rouge);
+  font: 900 1.7em/1 Impact, "Arial Narrow", sans-serif;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  transform: scaleX(0.8);
+  transform-origin: left top;
+  pointer-events: none;
+}
+
+/* Sélection : léger zoom + ombre (pas de cadre) */
+@media (hover: hover) and (pointer: fine) {
+  .homePage .emby-scroller {
+    padding-top: 1.2em !important;
+    padding-bottom: 3.2em !important;
+    margin-top: -1.2em !important;
+    margin-bottom: -3.2em !important;
+  }
+  .homePage .card:hover .cardBox {
+    transform: scale(1.07);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85);
+  }
+}
+.homePage .cardBox {
+  position: relative;
+}
+.card:focus-visible .cardScalable,
+.layout-tv .card:focus .cardScalable {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .homePage .card:hover .cardBox { transform: none; }
+}
+
+
+/* =====================================================================
+   Correctifs v2 : bannière à la bonne taille + animations
+   ===================================================================== */
+
+/* --- Bannière : plus haute, contenu compact (rien n'est rogné en haut) --- */
+.sf-hero {
+  height: min(62vw, 86vh);
+  min-height: 28em;
+}
+.sf-hero-content {
+  bottom: 24%;
+  width: min(44vw, 46em);
+}
+.sf-hero-logo {
+  max-height: min(8vw, 17vh);
+  margin-bottom: 0.8vw;
+}
+.sf-hero-title {
+  font-size: clamp(1.8em, 3.4vw, 3.6em);
+}
+.sf-hero-kind {
+  margin-bottom: 0.3vw;
+}
+.sf-hero-meta {
+  margin-bottom: 0.5em;
+  font-size: clamp(0.8em, 0.95vw, 1.15em);
+}
+.sf-hero-tagline {
+  font-size: clamp(1em, 1.4vw, 1.6em);
+}
+.sf-hero-overview {
+  margin-bottom: 1.1vw;
+  color: #e0e0e0;
+  font-size: clamp(0.9em, 1.15vw, 1.35em);
+  -webkit-line-clamp: 3;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 14px rgba(0, 0, 0, 0.8);
+}
+.sf-hero-shade {
+  background:
+    linear-gradient(to top, var(--sf-fond) 0%, rgba(0, 0, 0, 0.6) 16%, rgba(0, 0, 0, 0) 42%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 22%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.6) 30%, rgba(0, 0, 0, 0) 62%);
+}
+.sf-hero-dots {
+  bottom: 24%;
+}
+#homeTab > .sf-hero ~ .sections {
+  margin-top: -7vw;
+}
+
+/* --- Animations de la bannière --- */
+/* Zoom lent sur l'image active (l'état de repos reste zoomé : pas de saut au fondu) */
+.sf-hero-bg img {
+  transform: scale(1.08);
+  transition: opacity 1100ms ease;
+}
+.sf-hero-bg img.sf-on {
+  animation: sf-zoom 16s ease-out both;
+}
+@keyframes sf-zoom {
+  from { transform: scale(1); }
+  to   { transform: scale(1.08); }
+}
+/* Texte : chaque bloc arrive l'un après l'autre */
+.sf-hero-content.sf-in {
+  animation: none;
+}
+.sf-hero-content.sf-in > * {
+  animation: sf-monte 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.sf-hero-content.sf-in > :nth-child(2) { animation-delay: 70ms; }
+.sf-hero-content.sf-in > :nth-child(3) { animation-delay: 140ms; }
+.sf-hero-content.sf-in > :nth-child(4) { animation-delay: 210ms; }
+.sf-hero-content.sf-in > :nth-child(5) { animation-delay: 280ms; }
+.sf-hero-content.sf-in > :nth-child(6) { animation-delay: 360ms; }
+@keyframes sf-monte {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+/* Points : le point actif se remplit pendant le temps avant le suivant */
+.sf-hero-dot {
+  position: relative;
+  width: 26px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.3);
+}
+.sf-hero-dot.sf-on {
+  background: rgba(255, 255, 255, 0.3);
+}
+.sf-hero-dot.sf-on::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform-origin: left center;
+  animation: sf-remplit 10s linear both;
+}
+.sf-hero:hover .sf-hero-dot.sf-on::after {
+  animation-play-state: paused;
+}
+@keyframes sf-remplit {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+/* Boutons : léger rebond au survol, enfoncement au clic */
+.sf-btn {
+  transition: background-color 150ms ease, transform 200ms cubic-bezier(0.3, 0.7, 0.3, 1.3);
+}
+@media (hover: hover) {
+  .sf-btn:hover { transform: scale(1.05); }
+}
+.sf-btn:active { transform: scale(0.96); }
+
+/* --- Barre latérale --- */
+body.sf-rail-on .sf-rail {
+  animation: sf-rail-entre 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes sf-rail-entre {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: none; }
+}
+.sf-rail-item svg {
+  transition: transform 220ms cubic-bezier(0.3, 0.7, 0.3, 1.4);
+}
+@media (hover: hover) {
+  .sf-rail-item:hover svg { transform: scale(1.2); }
+}
+.sf-rail-item.sf-active::before {
+  animation: sf-barre 350ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-origin: center;
+}
+@keyframes sf-barre {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+/* --- Rangées : les vignettes arrivent en cascade --- */
+.homePage .itemsContainer > .card {
+  animation: sf-carte 520ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.homePage .itemsContainer > .card:nth-child(2) { animation-delay: 50ms; }
+.homePage .itemsContainer > .card:nth-child(3) { animation-delay: 100ms; }
+.homePage .itemsContainer > .card:nth-child(4) { animation-delay: 150ms; }
+.homePage .itemsContainer > .card:nth-child(5) { animation-delay: 200ms; }
+.homePage .itemsContainer > .card:nth-child(6) { animation-delay: 250ms; }
+.homePage .itemsContainer > .card:nth-child(n+7) { animation-delay: 300ms; }
+@keyframes sf-carte {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: none; }
+}
+.homePage .sectionTitle {
+  animation: sf-monte 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.homePage .cardBox {
+  transition: transform 260ms cubic-bezier(0.3, 0.7, 0.3, 1), box-shadow 260ms ease !important;
+}
+
+/* --- Fiches et grilles --- */
+.sf-detail-backdrop img {
+  transform: scale(1.06);
+}
+.sf-detail-backdrop img.sf-loaded {
+  animation: sf-zoom 20s ease-out both;
+}
+.itemDetailPage .detailRibbon {
+  animation: sf-monte 600ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms backwards;
+}
+.itemsContainer.vertical-wrap > .card {
+  animation: sf-carte 450ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-hero-bg img, .sf-hero-bg img.sf-on, .sf-detail-backdrop img.sf-loaded,
+  .sf-hero-content.sf-in > *, .homePage .itemsContainer > .card, .homePage .sectionTitle,
+  .itemDetailPage .detailRibbon, .itemsContainer.vertical-wrap > .card,
+  body.sf-rail-on .sf-rail, .sf-rail-item.sf-active::before, .sf-hero-dot.sf-on::after {
+    animation: none !important;
+  }
+}
+
+
+/* =====================================================================
+   Options (theme.conf) : classes posées sur <body> par theme.js
+   ===================================================================== */
+body.sf-no-badge .homePage .cardScalable::before { display: none; }
+body.sf-no-anim .sf-hero-bg img,
+body.sf-no-anim .sf-detail-backdrop img,
+body.sf-no-anim .sf-hero-content > *,
+body.sf-no-anim .sf-hero-dot::after,
+body.sf-no-anim .sf-rail,
+body.sf-no-anim .sf-rail-item::before,
+body.sf-no-anim .homePage .itemsContainer > .card,
+body.sf-no-anim .homePage .sectionTitle,
+body.sf-no-anim .itemDetailPage .detailRibbon,
+body.sf-no-anim .itemsContainer.vertical-wrap > .card,
+body.sf-no-anim .homePage .cardFooter {
+  animation: none !important;
+}
+body.sf-no-anim .homePage .card:hover .cardBox { transform: none !important; }
+
+/* Barre latérale : beaucoup de bibliothèques → les icônes se resserrent, puis la barre défile */
+.sf-rail {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sf-rail::-webkit-scrollbar { display: none; }
+.sf-rail-item {
+  flex: 0 1 76px;
+  min-height: 52px;
+}
+body.sf-rail-on .sf-rail { justify-content: safe center; }
+
+/* « Ma liste » vide */
+.sf-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+  max-width: 34em;
+  margin: 22vh auto 0;
+  padding: 0 1.5em;
+  text-align: center;
+  color: var(--sf-gris);
+  animation: sf-monte 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.sf-empty svg { width: 56px; height: 56px; color: #6d6d6d; }
+.sf-empty h2 { margin: 0; color: #fff; font-size: 1.6em; font-weight: 700; }
+.sf-empty p { margin: 0 0 0.8em; font-size: 1.05em; line-height: 1.5; }
+.sf-empty .sf-btn { text-decoration: none; }
+
+/* Barre latérale : se déploie au survol avec le nom de chaque entrée (comme Netflix TV) */
+.sf-rail {
+  transition: width 240ms cubic-bezier(0.3, 0.7, 0.2, 1), background-color 240ms ease;
+}
+.sf-rail:hover,
+.sf-rail:focus-within {
+  width: 250px;
+  background: linear-gradient(90deg, var(--sf-fond) 0%, var(--sf-fond) 80%, rgba(0, 0, 0, 0) 100%);
+}
+.sf-rail-item {
+  justify-content: flex-start;
+  gap: 22px;
+  padding-left: 31px;
+  white-space: nowrap;
+}
+.sf-rail-item svg { flex: 0 0 auto; }
+.sf-rail-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 200ms ease, transform 240ms ease;
+}
+.sf-rail:hover .sf-rail-label,
+.sf-rail:focus-within .sf-rail-label {
+  opacity: 1;
+  transform: none;
+}
+.sf-rail-item.sf-active .sf-rail-label { font-weight: 700; }
+.sf-rail-item,
+.sf-rail-item:hover,
+.sf-rail-item:focus {
+  text-decoration: none;
+}

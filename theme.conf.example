@@ -1,0 +1,28 @@
+# =====================================================================
+#  Jellyflair : réglages
+#  Copie ce fichier en « theme.conf » (install.sh le fait pour toi),
+#  modifie ce que tu veux, puis redémarre Jellyfin :  docker restart jellyfin
+#  Seules les lignes présentes dans theme.conf remplacent les valeurs par défaut.
+#  Syntaxe : NOM="valeur"   (pas d'espace autour du « = »)
+# =====================================================================
+
+# ---- Identité ----------------------------------------------------------
+THEME_NAME="MyFlix"          # nom affiché : logo, onglet, appli installée
+ACCENT="#e50914"             # couleur principale (boutons, barres, logo), 6 chiffres hexa
+BACKGROUND="#000000"         # couleur de fond (#000000 = noir, #141414 = gris Netflix web)
+LANGUAGE="auto"              # auto (langue du navigateur) | fr | en
+DESCRIPTION=""               # texte de l'aperçu de lien (vide = le nom)
+
+# ---- Fonctions (1 = activé, 0 = désactivé) ------------------------------
+HERO="1"                     # bannière « à la une » en haut de l'accueil
+HERO_COUNT="6"               # nombre de titres qui défilent dans la bannière
+HERO_DELAY="10"              # secondes entre deux titres
+SIDE_RAIL="1"                # barre d'icônes à gauche (ordinateur)
+HOVER_PREVIEW="1"            # survoler une vignette met la bannière à jour
+ANIMATIONS="1"               # animations (zoom, apparitions, cascade des vignettes)
+CARD_BADGE="1"               # pastille (initiale du nom) sur chaque vignette
+CARDS_PER_ROW="5.25"         # vignettes paysage par écran (5.25 = la 6e dépasse un peu)
+
+# ---- Aperçu de lien (Discord, WhatsApp…) : optionnel ---------------------
+# Il faut l'adresse publique complète ET un fichier custom/og.png (1200x630).
+PUBLIC_URL=""                # ex. https://films.exemple.fr
