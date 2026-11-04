@@ -1,19 +1,18 @@
 #!/bin/sh
-# Jellyflair : démarre Jellyfin sur une copie thématisée de son interface web.
+# Jellyflair: starts Jellyfin on a themed copy of its web interface.
 #
-# Lancé comme « entrypoint » du conteneur Jellyfin (voir README). À chaque
-# démarrage, l'interface web d'origine de l'image est copiée dans
-# /cache/web-jellyflair, puis le thème y est ajouté. L'image Docker n'est jamais
-# modifiée : après une mise à jour de Jellyfin, la copie est refaite à partir
-# de la nouvelle version.
+# Used as the entrypoint of the Jellyfin container (see README). On every
+# start, the image's original web UI is copied to /cache/web-jellyflair and the
+# theme is added to the copy. The Docker image is never modified: after a
+# Jellyfin update the copy is rebuilt from the new version.
 #
-# Si une étape échoue, Jellyfin démarre quand même, sur l'interface d'origine.
+# If any step fails, Jellyfin still starts, on the original interface.
 
-SRC="${JELLYFLAIR_SRC:-/jellyflair}"   # dossier du dépôt, monté dans le conteneur
+SRC="${JELLYFLAIR_SRC:-/jellyflair}"   # repository folder, mounted in the container
 DEST="${JELLYFLAIR_DEST:-/cache/web-jellyflair}"
 CUSTOM="$SRC/custom"
 
-# ---- Réglages : valeurs par défaut, puis theme.conf de l'utilisateur ----------
+# ---- Settings: defaults, then the user's theme.conf ---------------------------
 THEME_NAME="MyFlix"; ACCENT="#e50914"; BACKGROUND="#000000"; LANGUAGE="auto"
 DESCRIPTION=""; PUBLIC_URL=""
 HERO="1"; HERO_COUNT="6"; HERO_DELAY="10"; SIDE_RAIL="1"; HOVER_PREVIEW="1"
@@ -21,7 +20,7 @@ ANIMATIONS="1"; CARD_BADGE="1"; CARDS_PER_ROW="5.25"
 [ -f "$SRC/theme.conf.example" ] && . "$SRC/theme.conf.example"
 [ -f "$SRC/theme.conf" ] && . "$SRC/theme.conf"
 
-# Valeurs invalides : on revient au défaut plutôt que de casser le CSS
+# Invalid values: fall back to the default instead of breaking the CSS
 hex_ok() { echo "$1" | grep -Eq '^#[0-9a-fA-F]{6}$'; }
 hex_ok "$ACCENT" || ACCENT="#e50914"
 hex_ok "$BACKGROUND" || BACKGROUND="#000000"
@@ -36,20 +35,20 @@ PUBLIC_URL="${JELLYFLAIR_URL:-$PUBLIC_URL}"; PUBLIC_URL="${PUBLIC_URL%/}"
 rgb() { printf '%d %d %d' "0x$(echo "$1" | cut -c2-3)" "0x$(echo "$1" | cut -c4-5)" "0x$(echo "$1" | cut -c6-7)"; }
 ACCENT_RGB=$(rgb "$ACCENT"); BG_RGB=$(rgb "$BACKGROUND")
 INITIAL=$(printf '%s' "$THEME_NAME" | cut -c1 | tr '[:lower:]' '[:upper:]')
-# Échappements : XML (SVG), JavaScript/JSON, sed (| et &)
+# Escaping helpers: XML (SVG), JavaScript/JSON, sed (| and &)
 xml() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g'; }
 js()  { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
 sedr() { printf '%s' "$1" | sed -e 's/[\\|&]/\\&/g'; }
 bool() { [ "$1" = "1" ] && echo true || echo false; }
 
-# Dossier d'origine de l'interface web
+# Original web UI folder
 ORIG=""
 for d in "${JELLYFIN_WEB_DIR:-}" /jellyfin/jellyfin-web /usr/share/jellyfin/web /usr/lib/jellyfin/bin/jellyfin-web; do
     [ -n "$d" ] && [ -f "$d/index.html" ] && { ORIG="$d"; break; }
 done
 [ -n "$ORIG" ] || ORIG=/jellyfin/jellyfin-web
 
-# Logo : custom/logo.(png|svg|webp) si présent, sinon logo texte généré
+# Logo: custom/logo.(png|svg|webp) if present, otherwise a generated text logo
 make_logo() {
     LOGOFILE=""
     for e in svg png webp; do
@@ -75,7 +74,7 @@ patch_web() {
     cp -R "$ORIG" "$DEST.tmp" || return 1
     make_logo || return 1
 
-    # Configuration lue par theme.js
+    # Configuration read by theme.js
     printf 'window.JELLYFLAIR_CONFIG={"name":"%s","initial":"%s","language":%s,"hero":%s,"heroCount":%s,"heroDelay":%s,"rail":%s,"preview":%s,"animations":%s,"badge":%s,"perRow":%s};\n' \
         "$(js "$THEME_NAME")" "$(js "$INITIAL")" \
         "$([ "$LANGUAGE" = auto ] && echo null || echo "\"$LANGUAGE\"")" \
@@ -84,7 +83,7 @@ patch_web() {
     cp "$SRC/src/theme.js" "$DEST.tmp/jellyflair.js" || return 1
     [ -f "$CUSTOM/login-wall.json" ] && cp "$CUSTOM/login-wall.json" "$DEST.tmp/jellyflair-fond.json"
 
-    # Le CSS : couleurs, logo, initiale. (#b20710 = rouge foncé d'origine, remplacé aussi)
+    # The CSS: colors, logo, initial. (#b20710 = original dark red, replaced too)
     sed -e "s|#e50914|$ACCENT|gI" -e "s|#b20710|$ACCENT|gI" -e "s|229 9 20|$ACCENT_RGB|g" \
         -e "s|@@BG_RGB@@|$BG_RGB|g" -e "s|@@BG@@|$BACKGROUND|g" \
         -e "s|data:@@LOGOMIME@@;base64,@@LOGO@@|$LOGOFILE|g" -e "s|@@LOGOFILE@@|$LOGOFILE|g" \
@@ -104,8 +103,8 @@ patch_web() {
     rm -rf "$DEST" && mv "$DEST.tmp" "$DEST"
 }
 
-# Icônes : custom/icones/ (favicon.ico, touchicon72/114/144/180/192/512.png) si présent,
-# sinon un favicon SVG (initiale sur fond sombre).
+# Icons: custom/icones/ (favicon.ico, touchicon72/114/144/180/192/512.png) if present,
+# otherwise an SVG favicon (initial on a dark background).
 patch_icons() {
     f="$DEST.tmp/index.html"
     if [ -d "$CUSTOM/icones" ] && [ -f "$CUSTOM/icones/favicon.ico" ] && [ -f "$CUSTOM/icones/touchicon180.png" ]; then
@@ -128,8 +127,8 @@ patch_icons() {
     fi
 }
 
-# Titre de l'onglet, couleur du navigateur, aperçu de lien (Discord, WhatsApp…).
-# L'image d'aperçu exige PUBLIC_URL (adresse publique complète) et custom/og.png.
+# Tab title, browser color, link preview (Discord, WhatsApp...).
+# The preview image requires PUBLIC_URL (full public address) and custom/og.png.
 add_meta() {
     f="$DEST.tmp/index.html"
     nm=$(xml "$THEME_NAME"); ds=$(xml "$DESCRIPTION")
@@ -146,24 +145,24 @@ add_meta() {
            -e "s|</head>|$(sedr "$m")</head>|" "$f"
 }
 
-# Contrôle : le thème s'appuie sur ces repères de l'interface de Jellyfin.
+# Check: the theme relies on these markers of Jellyfin's interface.
 check_markers() {
     ok=1
     for m in homePage itemDetailPage backdropContainer skinHeader emby-scroller; do
         if ! grep -rqs --include='*.js' --include='*.html' "$m" "$DEST"; then
-            echo "[Jellyflair] ATTENTION : repère « $m » introuvable dans cette version de Jellyfin"
+            echo "[Jellyflair] WARNING: marker \"$m\" not found in this Jellyfin version"
             ok=0
         fi
     done
-    [ "$ok" = 1 ] && echo "[Jellyflair] contrôle des repères : OK"
+    [ "$ok" = 1 ] && echo "[Jellyflair] marker check: OK"
 }
 
 if patch_web; then
-    echo "[Jellyflair] interface web patchée : $DEST"
+    echo "[Jellyflair] web UI patched: $DEST"
     check_markers
     export JELLYFIN_WEB_DIR="$DEST"
 else
-    echo "[Jellyflair] patch impossible, démarrage sur l'interface d'origine"
+    echo "[Jellyflair] patch failed, starting on the original interface"
     rm -rf "$DEST.tmp"
     export JELLYFIN_WEB_DIR="$ORIG"
 fi

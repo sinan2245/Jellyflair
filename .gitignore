@@ -1,4 +1,4 @@
-# Réglages et fichiers personnels : ne pas publier
+# Personal settings and files: do not publish
 theme.conf
 jellyflair.compose.yml
 custom/*
@@ -7,3 +7,4 @@ custom/*
 .DS_Store
 *.css.bak
 branding-css-avant-desinstallation-*.css
+branding-css-before-uninstall-*.css

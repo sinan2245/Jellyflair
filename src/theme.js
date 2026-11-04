@@ -1,16 +1,16 @@
 /* =====================================================================
-   Jellyflair : compléments JavaScript au thème CSS
-   - bannière « à la une » en haut de l'accueil
-   - logo du film placé dans le flux de la fiche (plus de chevauchement)
-   Chargé par start.sh. Si une erreur survient, le script s'arrête sans
-   toucher au reste de l'interface : Jellyfin continue de marcher normalement.
+   Jellyflair: JavaScript additions to the CSS theme
+   - featured banner at the top of the home page
+   - title logo placed in the flow of the details page (no more overlap)
+   Loaded by start.sh. If an error occurs, the script stops without
+   touching the rest of the UI: Jellyfin keeps working normally.
    ===================================================================== */
 (function () {
     'use strict';
     if (window.__jellyflair) return;
     window.__jellyflair = true;
 
-    // Réglages : posés par start.sh à partir de theme.conf (window.JELLYFLAIR_CONFIG)
+    // Settings: written by start.sh from theme.conf (window.JELLYFLAIR_CONFIG)
     var CFG = window.JELLYFLAIR_CONFIG || {};
     var LANGS = {
         fr: { featured: 'À la une', play: 'Lecture', info: "Plus d'infos", series: 'SÉRIE', film: 'FILM',
@@ -25,8 +25,8 @@
     var T = LANGS[lang];
     var INITIAL = CFG.initial || 'S';
     var HERO_ON = CFG.hero !== false, RAIL_ON = CFG.rail !== false, PREVIEW_ON = CFG.preview !== false;
-    var HERO_COUNT = CFG.heroCount > 0 ? CFG.heroCount : 6;                       // titres qui tournent dans la bannière
-    var HERO_DELAY = (CFG.heroDelay > 0 ? CFG.heroDelay : 10) * 1000;             // ms entre deux titres
+    var HERO_COUNT = CFG.heroCount > 0 ? CFG.heroCount : 6;                       // titles cycling in the banner
+    var HERO_DELAY = (CFG.heroDelay > 0 ? CFG.heroDelay : 10) * 1000;             // ms between two titles
     (function applyOptions() {
         var r = document.documentElement.style;
         r.setProperty('--sf-txt-play', JSON.stringify(T.play));
@@ -37,7 +37,7 @@
         };
         if (document.body) b(); else document.addEventListener('DOMContentLoaded', b);
     })();
-    // Titre de l'onglet : Jellyfin réécrit document.title avec le nom du serveur ; on le remplace par le nom du thème.
+    // Tab title: Jellyfin rewrites document.title with the server name; we replace it with the theme name.
     (function keepTitle() {
         var NAME = CFG.name;
         if (!NAME) return;
@@ -75,9 +75,9 @@
     var ICON_INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M11 10h2v7h-2zM11 7h2v2h-2z"/></svg>';
 
     /* ------------------------------------------------------------------
-       Bannière d'accueil
+       Home banner
        ------------------------------------------------------------------ */
-    var heroItems = null;        // gardés en mémoire pour la session
+    var heroItems = null;        // kept in memory for the session
     var heroLoading = null;
 
     function loadHeroItems() {
@@ -106,8 +106,8 @@
         return heroLoading;
     }
 
-    // Pastilles « HD » / « 4K » / « 5.1 », déduites des flux du fichier (films seulement :
-    // Jellyfin ne les donne pas pour une série).
+    // "HD" / "4K" / "5.1" badges, derived from the file's streams (movies only:
+    // Jellyfin does not provide them for a series).
     function qualityBadges(item) {
         var ms = item.MediaStreams || (item.MediaSources && item.MediaSources[0] && item.MediaSources[0].MediaStreams) || [];
         var v = null, au = null, out = [];
@@ -125,7 +125,7 @@
 
     function metaLine(item) {
         var parts = [];
-        // « Recommandé à X % » : dérivé de la note communautaire (pas de profil de goûts ici)
+        // "X% match": derived from the community rating (no taste profile here)
         if (item.CommunityRating > 0) parts.push('<span class="sf-match">' + Math.round(item.CommunityRating * 10) + ' ' + T.reco + '</span>');
         if (item.ProductionYear) parts.push('<span>' + item.ProductionYear + '</span>');
         if (item.OfficialRating) parts.push('<span class="sf-hero-rating">' + esc(item.OfficialRating) + '</span>');
@@ -142,7 +142,7 @@
         return { meta: parts.join(''), tagline: tagline, genres: genres };
     }
 
-    // Image de fond d'un titre : la sienne, sinon celle de sa série.
+    // Backdrop image of a title: its own, otherwise its series'.
     function backdropOf(item, a, w) {
         var id = null, tag = null;
         if (item.BackdropImageTags && item.BackdropImageTags.length) { id = item.Id; tag = item.BackdropImageTags[0]; }
@@ -198,14 +198,14 @@
         });
 
         var current = -1, timer = null, paused = false;
-        var curItem = null, pcur = null;       // titre affiché / image d'aperçu au survol
+        var curItem = null, pcur = null;       // displayed title / preview image on hover
 
         function ensureSrc(i) {
             var item = items[i], img = imgs[i];
             if (!img.src) img.src = a.getScaledImageUrl(item.Id, { type: 'Backdrop', tag: item.BackdropImageTags[0], maxWidth: heroWidth(), quality: 80 });
         }
 
-        // Texte de la bannière (logo, méta, accroche, résumé) pour un titre donné
+        // Banner text (logo, meta, tagline, summary) for a given title
         function render(item) {
             curItem = item;
             hero.querySelector('.sf-hero-kind').innerHTML =
@@ -219,14 +219,14 @@
             }
             var m = metaLine(item);
             hero.querySelector('.sf-hero-meta').innerHTML = m.meta;
-            // Accroche en gras sous la méta (comme « Season 3 Coming Friday ») : slogan, sinon genres
+            // Bold tagline under the meta (like "Season 3 Coming Friday"): tagline, otherwise genres
             var tl = hero.querySelector('.sf-hero-tagline');
             tl.innerHTML = m.tagline || m.genres;
             tl.hidden = !(m.tagline || m.genres);
             hero.querySelector('.sf-hero-overview').textContent = item.Overview || '';
             var content = hero.querySelector('.sf-hero-content');
             content.classList.remove('sf-in');
-            void content.offsetWidth;               // relance l'animation d'apparition
+            void content.offsetWidth;               // restarts the fade-in animation
             content.classList.add('sf-in');
         }
 
@@ -234,7 +234,7 @@
             if (i === current) return;
             current = i;
             ensureSrc(i);
-            ensureSrc((i + 1) % items.length);     // précharge le suivant
+            ensureSrc((i + 1) % items.length);     // preload the next one
             if (pcur) { pcur.classList.remove('sf-on'); var old = pcur; pcur = null; setTimeout(function () { old.remove(); }, 950); }
             imgs.forEach(function (img, k) { img.classList.toggle('sf-on', k === i); });
             Array.prototype.forEach.call(dots.children, function (d, k) {
@@ -244,8 +244,8 @@
             render(items[i]);
         }
 
-        // Aperçu au survol / focus d'une vignette de l'accueil : la bannière prend
-        // le titre visé (comme l'interface TV de Netflix). Le défilement auto s'arrête.
+        // Preview on hover / focus of a home tile: the banner takes
+        // the targeted title (like Netflix's TV interface). Auto-rotation stops.
         var pendingKey = null;
         hero._sfPreview = function (item) {
             var url = backdropOf(item, a, heroWidth());
@@ -269,7 +269,7 @@
             img.src = url;
         };
 
-        // Ne bascule sur un film que si son image est chargée : jamais de fond vide.
+        // Only switch to a title once its image is loaded: never an empty background.
         var failed = {};
         function whenReady(i, cb) {
             ensureSrc(i);
@@ -305,8 +305,8 @@
             window.location.hash = detailsHash(curItem);
         });
         hero.querySelector('.sf-btn-play').addEventListener('click', function () {
-            // Passe par la fiche et clique sur son bouton Lecture : on réutilise
-            // le lecteur de Jellyfin tel quel (reprise, choix de version, etc.).
+            // Goes through the details page and clicks its Play button: we reuse
+            // Jellyfin's player as is (resume, version choice, etc.).
             try { sessionStorage.setItem('sfAutoPlay', curItem.Id); } catch (e) { /* rien */ }
             window.location.hash = detailsHash(curItem);
         });
@@ -317,9 +317,9 @@
     }
 
     function placeHero(hero) {
-        // La bannière passe sous la barre du haut (transparente), comme sur Netflix.
-        // Recalculé aussi au redimensionnement / rotation : sur téléphone la mise
-        // en page se stabilise après le premier affichage.
+        // The banner slides under the top bar (transparent), like on Netflix.
+        // Also recomputed on resize / rotation: on phones the
+        // layout settles after the first render.
         hero.style.marginTop = '';
         var top = hero.getBoundingClientRect().top + window.pageYOffset;
         if (top > 0 && top < 200) hero.style.marginTop = (-top) + 'px';
@@ -333,7 +333,7 @@
         }
     }
 
-    // Renvoie la liste (réordonnée) dont le premier film a une image qui charge, ou null.
+    // Returns the (reordered) list whose first title has an image that loads, or null.
     function probeFirst(items) {
         var a = api();
         function tryAt(k) {
@@ -362,8 +362,8 @@
         tab.dataset.sfHero = 'loading';
         loadHeroItems().then(function (items) {
             if (!items.length) { tab.dataset.sfHero = 'none'; return; }
-            // On vérifie que l'image de tête se charge avant d'afficher la bannière.
-            // Sinon (réseau lent, image absente) : l'accueil reste celui de Jellyfin.
+            // Check that the first image loads before showing the banner.
+            // Otherwise (slow network, missing image): the home page stays Jellyfin's own.
             return probeFirst(items).then(function (ok) {
                 delete tab.dataset.sfHero;
                 if (!ok || tab.querySelector('.sf-hero') || !document.body.contains(tab)) return;
@@ -375,7 +375,7 @@
     }
 
     /* ------------------------------------------------------------------
-       Fiche film / série : logo dans le flux, au-dessus des infos
+       Movie / series details page: logo in the flow, above the info
        ------------------------------------------------------------------ */
     function enhanceDetail() {
         var pages = document.querySelectorAll('.itemDetailPage');
@@ -387,11 +387,11 @@
         var id = m[1];
         var info = page.querySelector('.infoWrapper');
         var name = page.querySelector('.nameContainer');
-        if (!info || !name || !name.firstChild) return;     // fiche pas encore remplie
+        if (!info || !name || !name.firstChild) return;     // details page not filled in yet
         if (page.dataset.sfId === id) { autoPlay(page, id); return; }
         page.dataset.sfId = id;
 
-        // Nettoyage d'une fiche précédente si Jellyfin réutilise la page
+        // Clean up a previous details page if Jellyfin reuses the page
         Array.prototype.forEach.call(page.querySelectorAll('.sf-detail-logo, .sf-detail-backdrop'), function (n) { n.remove(); });
         Array.prototype.forEach.call(page.querySelectorAll('.sf-hidden'), function (n) { n.classList.remove('sf-hidden'); });
         page.classList.remove('sf-has-logo');
@@ -414,7 +414,7 @@
                 if (!nameNow) return;
                 nameNow.parentNode.insertBefore(img, nameNow);
                 page.classList.add('sf-has-logo');
-                // Le logo remplace le titre texte du film / de la série
+                // The logo replaces the text title of the movie / series
                 var title = own ? nameNow.querySelector('.itemName') : nameNow.querySelector('.parentName');
                 if (title) title.classList.add('sf-hidden');
             };
@@ -423,15 +423,15 @@
         autoPlay(page, id);
     }
 
-    // Image de fond de la fiche : posée par nous, à la bonne taille, avec
-    // apparition en fondu une fois chargée (pas de fond noir ni de saut).
+    // Details page backdrop: set by us, at the right size, with
+    // a fade-in once loaded (no black background or jump).
     function addBackdrop(page, item, a) {
         var srcId = null, tag = null;
         if (item.BackdropImageTags && item.BackdropImageTags.length) { srcId = item.Id; tag = item.BackdropImageTags[0]; }
         else if (item.ParentBackdropItemId && item.ParentBackdropImageTags && item.ParentBackdropImageTags.length) {
             srcId = item.ParentBackdropItemId; tag = item.ParentBackdropImageTags[0];
         }
-        if (!srcId) return;                       // pas d'image : on laisse Jellyfin faire
+        if (!srcId) return;                       // no image: let Jellyfin handle it
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var w = Math.min(1920, Math.max(640, Math.round(window.innerWidth * dpr)));
         var box = document.createElement('div');
@@ -457,7 +457,7 @@
     }
 
     /* ------------------------------------------------------------------
-       Connexion : mur d'affiches de la bibliothèque en fond (comme Netflix)
+       Login: poster wall of the library as background (like Netflix)
        ------------------------------------------------------------------ */
     var wallData = null, wallTried = false;
     function enhanceLogin() {
@@ -470,7 +470,7 @@
         if (!wallData) {
             wallTried = true;
             fetch('jellyflair-fond.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; })
-                .then(function (d) { wallData = d && d.length ? d : null; if (wallData) schedule(); }, function () { /* pas de fond */ });
+                .then(function (d) { wallData = d && d.length ? d : null; if (wallData) schedule(); }, function () { /* no wall */ });
             return;
         }
         var base = (api() && api().serverAddress && api().serverAddress()) || window.location.origin;
@@ -478,7 +478,7 @@
         el.className = 'sf-wall';
         el.setAttribute('aria-hidden', 'true');
         var n = 0, list = wallData.slice();
-        while (list.length < 60) list = list.concat(wallData);   // petite bibliothèque : on répète
+        while (list.length < 60) list = list.concat(wallData);   // small library: repeat
         list.slice(0, 60).forEach(function (p) {
             var img = new Image();
             img.alt = ''; img.decoding = 'async'; img.loading = 'lazy';
@@ -490,10 +490,10 @@
     }
 
     /* ------------------------------------------------------------------
-       Barre latérale gauche (icônes), comme l'interface TV de Netflix
-       Recherche, Accueil, UNE ICÔNE PAR BIBLIOTHÈQUE (créée dynamiquement), Ma liste.
+       Left side rail (icons), like Netflix's TV interface
+       Search, Home, ONE ICON PER LIBRARY (created dynamically), My List.
        ------------------------------------------------------------------ */
-    // Une icône par type de médiathèque ; tout type inconnu reçoit le dossier.
+    // One icon per library type; any unknown type gets the folder.
     var RAIL_ICONS = {
         search: '<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16 16"/>',
         home: '<path d="M3.5 11L12 3.5 20.5 11v9.5h-5.5v-6h-6v6H3.5z"/>',
@@ -513,8 +513,8 @@
                       musicvideos: 'musicvideos', boxsets: 'boxsets', playlists: 'playlists', livetv: 'livetv' };
     var RAIL_OK = /^#\/?$|^#\/(home|movies|tv|favorites|search|list|details|livetv|music|books|photos)([?\/]|$)/;
 
-    // Bibliothèques de l'utilisateur : relues toutes les minutes et à chaque retour
-    // à l'accueil, donc une médiathèque ajoutée dans Jellyfin apparaît toute seule.
+    // User's libraries: re-read every minute and every return
+    // to the home page, so a library added in Jellyfin shows up by itself.
     var railViews = [], railViewsAt = 0, railViewsBusy = false;
     function loadRailViews(force) {
         var a = api(), uid = a && userId(a);
@@ -523,15 +523,15 @@
         railViewsBusy = true;
         a.getJSON(a.getUrl('Users/' + uid + '/Views')).then(function (r) {
             railViewsBusy = false;
-            // Serveur pas encore prêt (liste vide) : on réessaie dans 8 s
+            // Server not ready yet (empty list): retry in 8 s
             railViewsAt = ((r && r.Items) || []).length ? Date.now() : Date.now() - 52000;
             var next = ((r && r.Items) || []).map(function (it) { return { id: String(it.Id).toLowerCase(), name: it.Name || '', type: it.CollectionType || '' }; });
             if (JSON.stringify(next) !== JSON.stringify(railViews)) { railViews = next; schedule(); }
         }, function () { railViewsBusy = false; railViewsAt = Date.now() - 52000; });
     }
 
-    // Adresse d'une bibliothèque : on reprend celle de la barre du haut de Jellyfin si elle
-    // existe (toujours correcte), sinon on la construit d'après le type.
+    // Library address: reuse the one from Jellyfin's top bar if it
+    // exists (always correct), otherwise build it from the type.
     function viewHref(v) {
         var links = document.querySelectorAll('.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a');
         for (var i = 0; i < links.length; i++) {
@@ -556,7 +556,7 @@
                 defs.push({ k: 'v:' + v.id, n: v.name, h: viewHref(v), i: TYPE_ICON[v.type] || 'folder', id: v.id });
             });
         } else {
-            // Pas encore de liste : on reprend les liens de la barre du haut (hors accueil / favoris)
+            // No list yet: reuse the top-bar links (excluding home / favorites)
             Array.prototype.forEach.call(document.querySelectorAll('.MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a'), function (l) {
                 var h = l.getAttribute('href') || '', t = (l.textContent || '').trim();
                 if (!h || h === '#/' || /favorites|tab=1/.test(h)) return;
@@ -610,7 +610,7 @@
     }
 
     /* ------------------------------------------------------------------
-       Accueil : survoler / sélectionner une vignette met la bannière à jour
+       Home: hovering / selecting a tile updates the banner
        ------------------------------------------------------------------ */
     var previewTimer = null, previewCache = {};
     function previewItem(id) {
@@ -634,7 +634,7 @@
         var id = card.getAttribute('data-id');
         clearTimeout(previewTimer);
         previewTimer = setTimeout(function () {
-            if (hero.getBoundingClientRect().bottom < 120) return;       // bannière hors écran : inutile
+            if (hero.getBoundingClientRect().bottom < 120) return;       // banner off screen: pointless
             previewItem(id).then(function (it) { if (it && document.body.contains(hero)) hero._sfPreview(it); });
         }, 350);
     }
@@ -642,8 +642,8 @@
     document.addEventListener('focusin', onCardPoint, true);
 
     /* ------------------------------------------------------------------
-       « Ma liste » (= favoris Jellyfin) : message clair quand elle est vide,
-       au lieu d'une page noire.
+       "My List" (= Jellyfin favorites): clear message when it is empty,
+       instead of a black page.
        ------------------------------------------------------------------ */
     var favSeen = 0;
     function enhanceFavorites() {
@@ -652,7 +652,7 @@
         if (!visible(tab)) { favSeen = 0; if (old) old.remove(); return; }
         if (tab.querySelector('.card, .listItem')) { if (old) old.remove(); favSeen = 0; return; }
         if (!favSeen) { favSeen = Date.now(); setTimeout(schedule, 1400); return; }
-        if (Date.now() - favSeen < 1300 || old) return;          // laisse le temps au chargement
+        if (Date.now() - favSeen < 1300 || old) return;          // leave time for loading
         var box = document.createElement('div');
         box.className = 'sf-empty';
         box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">' + RAIL_ICONS.list + '</svg>' +
@@ -662,7 +662,7 @@
     }
 
     /* ------------------------------------------------------------------
-       Surveillance des changements de page (application monopage)
+       Watching page changes (single-page app)
        ------------------------------------------------------------------ */
     var scheduled = false;
     function run() {
@@ -698,7 +698,7 @@
     }
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 
-    // Abandon de la lecture automatique si la fiche ne charge pas
+    // Give up on auto-play if the details page does not load
     setInterval(function () {
         try {
             if (sessionStorage.getItem('sfAutoPlay') && !/details/.test(window.location.hash)) sessionStorage.removeItem('sfAutoPlay');

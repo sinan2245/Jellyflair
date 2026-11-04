@@ -1,28 +1,28 @@
 # =====================================================================
-#  Jellyflair : réglages
-#  Copie ce fichier en « theme.conf » (install.sh le fait pour toi),
-#  modifie ce que tu veux, puis redémarre Jellyfin :  docker restart jellyfin
-#  Seules les lignes présentes dans theme.conf remplacent les valeurs par défaut.
-#  Syntaxe : NOM="valeur"   (pas d'espace autour du « = »)
+#  Jellyflair: settings
+#  Copy this file to "theme.conf" (install.sh does it for you), change what
+#  you want, then restart Jellyfin:  docker restart jellyfin
+#  Only the lines present in theme.conf override the defaults.
+#  Syntax: NAME="value"   (no spaces around the "=")
 # =====================================================================
 
-# ---- Identité ----------------------------------------------------------
-THEME_NAME="MyFlix"          # nom affiché : logo, onglet, appli installée
-ACCENT="#e50914"             # couleur principale (boutons, barres, logo), 6 chiffres hexa
-BACKGROUND="#000000"         # couleur de fond (#000000 = noir, #141414 = gris Netflix web)
-LANGUAGE="auto"              # auto (langue du navigateur) | fr | en
-DESCRIPTION=""               # texte de l'aperçu de lien (vide = le nom)
+# ---- Identity ----------------------------------------------------------
+THEME_NAME="MyFlix"          # displayed name: logo, tab, installed app
+ACCENT="#e50914"             # main color (buttons, bars, logo), 6 hex digits
+BACKGROUND="#000000"         # background color (#000000 = black, #141414 = Netflix web grey)
+LANGUAGE="auto"              # auto (browser language) | fr | en
+DESCRIPTION=""               # link preview text (empty = the name)
 
-# ---- Fonctions (1 = activé, 0 = désactivé) ------------------------------
-HERO="1"                     # bannière « à la une » en haut de l'accueil
-HERO_COUNT="6"               # nombre de titres qui défilent dans la bannière
-HERO_DELAY="10"              # secondes entre deux titres
-SIDE_RAIL="1"                # barre d'icônes à gauche (ordinateur)
-HOVER_PREVIEW="1"            # survoler une vignette met la bannière à jour
-ANIMATIONS="1"               # animations (zoom, apparitions, cascade des vignettes)
-CARD_BADGE="1"               # pastille (initiale du nom) sur chaque vignette
-CARDS_PER_ROW="5.25"         # vignettes paysage par écran (5.25 = la 6e dépasse un peu)
+# ---- Features (1 = on, 0 = off) ----------------------------------------
+HERO="1"                     # "featured" banner at the top of the home page
+HERO_COUNT="6"               # number of titles cycling in the banner
+HERO_DELAY="10"              # seconds between two titles
+SIDE_RAIL="1"                # icon bar on the left (desktop)
+HOVER_PREVIEW="1"            # hovering a tile updates the banner
+ANIMATIONS="1"               # animations (zoom, fade-ins, staggered tiles)
+CARD_BADGE="1"               # badge (initial of the name) on each tile
+CARDS_PER_ROW="5.25"         # landscape tiles per screen (5.25 = the 6th peeks out)
 
-# ---- Aperçu de lien (Discord, WhatsApp…) : optionnel ---------------------
-# Il faut l'adresse publique complète ET un fichier custom/og.png (1200x630).
-PUBLIC_URL=""                # ex. https://films.exemple.fr
+# ---- Link preview (Discord, WhatsApp...): optional ---------------------
+# Needs the full public address AND a custom/og.png file (1200x630).
+PUBLIC_URL=""                # e.g. https://movies.example.com

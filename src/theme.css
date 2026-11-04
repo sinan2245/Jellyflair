@@ -1,17 +1,18 @@
 /* =====================================================================
-   Jellyflair : thème « streaming » pour Jellyfin (testé 12.2)
-   Relevé sur le DOM réel de jellyfin-web 12.2 (interface MUI).
-   À coller dans : Tableau de bord → Général → Code CSS personnalisé
-   (ou via appliquer-css.sh). Fonctionne seul ; jellyflair.js ajoute la
-   bannière d'accueil et le logo des fiches quand il est chargé.
+   Jellyflair: "streaming" theme for Jellyfin (tested on 12.2)
+   Based on the real DOM of jellyfin-web 12.2 (MUI interface).
+   Loaded by start.sh (served with the patched web UI); tools/tv-apps.sh
+   also copies it into Jellyfin's custom CSS for the TV apps. Works on its
+   own; jellyflair.js adds the home banner and the detail-page logo when
+   it is loaded.
 
-   Repères : .layout-desktop (ordinateur), .layout-mobile (téléphone,
-   tablette), .layout-tv (TV / télécommande). Les effets de survol ne
-   s'appliquent qu'aux appareils avec souris (@media (hover: hover)).
+   Landmarks: .layout-desktop (computer), .layout-mobile (phone, tablet),
+   .layout-tv (TV / remote control). Hover effects only apply to devices
+   with a mouse (@media (hover: hover)).
    ===================================================================== */
 
 /* ---------------------------------------------------------------------
-   1. Couleurs et police
+   1. Colors and font
    --------------------------------------------------------------------- */
 :root,
 :root[data-theme],
@@ -71,7 +72,7 @@ html,
 }
 
 /* ---------------------------------------------------------------------
-   2. Barre du haut (interface MUI) : logo, liens texte, avatar carré
+   2. Top bar (MUI interface): logo, text links, square avatar
    --------------------------------------------------------------------- */
 .MuiAppBar-root {
   background-color: transparent !important;
@@ -86,7 +87,7 @@ html,
   background-image: none !important;
 }
 
-/* Logo : remplace l'icône Jellyfin + le nom du serveur */
+/* Logo: replaces the Jellyfin icon + the server name */
 .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a[href="#/"] {
   flex: 0 0 auto;
   width: 112px;
@@ -102,7 +103,7 @@ html,
   display: none !important;
 }
 
-/* Liens Favoris / Films / Séries */
+/* Favorites / Movies / Shows links */
 .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href="#/"]) {
   min-width: 0 !important;
   padding: 0.3em 0.75em !important;
@@ -128,7 +129,7 @@ html,
   background-color: var(--sf-rouge) !important;
 }
 
-/* Ancienne barre (pages de connexion, TV) */
+/* Legacy bar (login pages, TV) */
 .skinHeader,
 .skinHeader.semiTransparent {
   background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75) 10%, rgba(0, 0, 0, 0)) !important;
@@ -146,16 +147,16 @@ html,
 }
 
 /* ---------------------------------------------------------------------
-   3. Accueil : rangées façon catalogue
+   3. Home: catalog-style rows
    --------------------------------------------------------------------- */
 
-/* Tuiles « Mes médias » masquées : Films / Séries sont dans la barre du haut */
+/* "My media" tiles hidden: Movies / Shows are in the top bar */
 .homePage .verticalSection:has(.card[data-type="CollectionFolder"]),
 .homePage .homeLibraryButtonContainer {
   display: none !important;
 }
 
-/* Pas de texte sous les vignettes (le logo du film est déjà sur l'image) */
+/* No text under the tiles (the movie logo is already on the image) */
 .homePage .cardText,
 .homePage .cardFooter {
   display: none !important;
@@ -178,13 +179,13 @@ html,
   margin-bottom: 0.2em !important;
 }
 
-/* Vignettes rapprochées */
+/* Tighter tiles */
 .homePage .itemsContainer > .card > .cardBox {
   margin-left: 0 !important;
   margin-right: 0.25vw !important;
 }
 
-/* Barres de défilement des rangées masquées */
+/* Row scrollbars hidden */
 .emby-scroller {
   scrollbar-width: none !important;
 }
@@ -193,7 +194,7 @@ html,
 }
 
 /* ---------------------------------------------------------------------
-   4. Vignettes (partout)
+   4. Tiles (everywhere)
    --------------------------------------------------------------------- */
 .cardScalable,
 .cardImageContainer,
@@ -208,7 +209,7 @@ html,
   color: #fff !important;
 }
 
-/* Progression : fine barre rouge */
+/* Progress: thin red bar */
 .innerCardFooter {
   background: none !important;
 }
@@ -225,7 +226,7 @@ html,
   color: #fff !important;
 }
 
-/* Boutons sur la vignette : ronds, cerclés */
+/* Buttons on the tile: round, outlined */
 .cardOverlayContainer {
   background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0) 55%) !important;
 }
@@ -235,8 +236,8 @@ html,
   border-radius: 50% !important;
 }
 
-/* Zoom au survol : uniquement avec une souris (sinon il reste « collé »
-   sur téléphone après un appui) */
+/* Zoom on hover: mouse only (otherwise it stays "stuck"
+   on phones after a tap) */
 @media (hover: hover) and (pointer: fine) {
   .homePage .emby-scroller {
     padding-top: 1.6em !important;
@@ -267,7 +268,7 @@ html,
   }
 }
 
-/* Clavier / télécommande : cadre blanc net */
+/* Keyboard / remote control: crisp white frame */
 .card:focus-visible .cardScalable,
 .layout-tv .card:focus .cardScalable {
   outline: 3px solid #fff;
@@ -275,7 +276,7 @@ html,
 }
 
 /* ---------------------------------------------------------------------
-   5. Bannière d'accueil (créée par jellyflair.js)
+   5. Home banner (created by jellyflair.js)
    --------------------------------------------------------------------- */
 .sf-hero {
   position: relative;
@@ -436,7 +437,7 @@ html,
   background: #fff;
 }
 
-/* Les rangées remontent sur le bas de la bannière */
+/* Rows slide up over the bottom of the banner */
 #homeTab > .sf-hero ~ .sections {
   position: relative;
   z-index: 3;
@@ -444,11 +445,11 @@ html,
 }
 
 /* ---------------------------------------------------------------------
-   6. Fiche film / série
+   6. Movie / show detail page
    --------------------------------------------------------------------- */
 
-/* Le logo absolu d'origine se superposait aux infos selon la taille
-   d'écran : il est masqué, jellyflair.js le remet dans le flux. */
+/* The original absolutely-positioned logo overlapped the info depending on
+   the screen size: it is hidden, jellyflair.js puts it back in the flow. */
 .itemDetailPage .detailLogo {
   display: none !important;
 }
@@ -464,10 +465,10 @@ html,
   filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.6));
 }
 
-/* Image de fond de la fiche : posée par jellyflair.js (.sf-detail-backdrop).
-   Le fond d'origine de Jellyfin (couche fixe, voilée et chargée tardivement)
-   est masqué tant que la nôtre est en place ; .itemBackdrop ne sert plus que
-   d'espace réservé, ce qui évite tout saut de mise en page. */
+/* Detail-page background image: set by jellyflair.js (.sf-detail-backdrop).
+   Jellyfin's original background (fixed layer, dimmed and loaded late)
+   is hidden while ours is in place; .itemBackdrop is then only a
+   placeholder, which avoids any layout jump. */
 .itemDetailPage {
   position: relative;
   isolation: isolate;
@@ -529,7 +530,7 @@ body.sf-on-detail .backdropContainer {
   color: #fff !important;
 }
 
-/* Boutons : « Lecture » blanc avec libellé, les autres ronds */
+/* Buttons: white "Play" with a label, the others round */
 .itemDetailPage .mainDetailButtons {
   margin: 0.6em 0 0.4em !important;
   gap: 0.6em;
@@ -580,13 +581,13 @@ body.sf-on-detail .backdropContainer {
   transform: scale(1.1);
 }
 
-/* Listes d'épisodes */
+/* Episode lists */
 .itemDetailPage .listItem {
   border-bottom: 1px solid #404040;
   border-radius: 0 !important;
 }
 
-/* --- Ordinateur et TV : image plein écran, infos posées dessus --- */
+/* --- Desktop and TV: full-screen image, info laid over it --- */
 .layout-desktop .itemDetailPage .itemBackdrop,
 .layout-tv .itemDetailPage .itemBackdrop {
   height: 80vh !important;
@@ -619,12 +620,12 @@ body.sf-on-detail .backdropContainer {
   padding-right: var(--sf-marge) !important;
 }
 
-/* --- Téléphone : grande image en haut (fondue vers le fond), infos dessous --- */
+/* --- Phone: large image at the top (fading into the background), info below --- */
 .layout-mobile .itemDetailPage .itemBackdrop {
   display: block !important;
   height: 56vh !important;
   min-height: 18em;
-  margin-top: -48px !important;           /* passe sous la barre du haut */
+  margin-top: -48px !important;           /* goes under the top bar */
 }
 .layout-mobile .sf-detail-backdrop {
   height: calc(56vh - 48px + 48px);
@@ -636,7 +637,7 @@ body.sf-on-detail .backdropContainer {
 .layout-mobile .sf-detail-backdrop::after {
   background: linear-gradient(to top, var(--sf-fond) 0%, rgba(0, 0, 0, 0.65) 22%, rgba(0, 0, 0, 0) 55%);
 }
-/* L'affiche reste visible, posée en bas à gauche de l'image */
+/* The poster stays visible, placed at the bottom left of the image */
 .layout-mobile .itemDetailPage .detailImageContainer {
   display: block !important;
 }
@@ -680,7 +681,7 @@ body.sf-on-detail .backdropContainer {
 }
 
 /* ---------------------------------------------------------------------
-   7. Connexion : « Qui est-ce ? »
+   7. Login: "Who's watching?"
    --------------------------------------------------------------------- */
 #loginPage {
   background: var(--sf-fond) !important;
@@ -744,7 +745,7 @@ body.sf-on-detail .backdropContainer {
 }
 
 /* ---------------------------------------------------------------------
-   8. Lecteur vidéo
+   8. Video player
    --------------------------------------------------------------------- */
 .mdl-slider {
   color: var(--sf-rouge) !important;
@@ -770,7 +771,7 @@ body.sf-on-detail .backdropContainer {
 }
 
 /* ---------------------------------------------------------------------
-   9. Restes du bleu Jellyfin (#00a4dc) codés en dur
+   9. Leftover hard-coded Jellyfin blue (#00a4dc)
    --------------------------------------------------------------------- */
 .button-accent-flat {
   color: var(--sf-rouge) !important;
@@ -796,7 +797,7 @@ progress::-moz-progress-bar {
 }
 
 /* ---------------------------------------------------------------------
-   10. Formulaires, menu, barres de défilement
+   10. Forms, menu, scrollbars
    --------------------------------------------------------------------- */
 .emby-input,
 .emby-select-withcolor,
@@ -812,7 +813,7 @@ progress::-moz-progress-bar {
 }
 
 /* ---------------------------------------------------------------------
-   11. Ordinateur : 6 vignettes paysage / 7 affiches par ligne
+   11. Desktop: 6 landscape tiles / 7 posters per row
    --------------------------------------------------------------------- */
 @media (min-width: 50em) {
   .layout-desktop .homePage .overflowBackdropCard {
@@ -824,7 +825,7 @@ progress::-moz-progress-bar {
 }
 
 /* ---------------------------------------------------------------------
-   12. Téléphone : bannière en hauteur, logo réduit
+   12. Phone: tall banner, smaller logo
    --------------------------------------------------------------------- */
 @media (max-width: 50em) {
   .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a[href="#/"] {
@@ -839,7 +840,7 @@ progress::-moz-progress-bar {
   .sf-hero {
     width: 100vw;
     max-width: 100vw;
-    margin-left: calc(50% - 50vw);        /* plein bord, même si le parent a des marges */
+    margin-left: calc(50% - 50vw);        /* full bleed, even if the parent has margins */
     margin-right: 0;
     height: 72vh;
     height: 72svh;
@@ -892,7 +893,7 @@ progress::-moz-progress-bar {
 }
 
 /* ---------------------------------------------------------------------
-   13. Animations réduites si le système le demande
+   13. Reduced animations when the system asks for it
    --------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .sf-detail-backdrop img,
@@ -912,7 +913,7 @@ progress::-moz-progress-bar {
 
 
 /* ---------------------------------------------------------------------
-   Refonte v2 : connexion, apparition douce, accessibilité
+   Redesign v2: login, soft fade-in, accessibility
    --------------------------------------------------------------------- */
 #loginPage .manualLoginForm {
   width: min(100% - 2em, 28em);
@@ -955,15 +956,15 @@ progress::-moz-progress-bar {
 }
 
 /* ---------------------------------------------------------------------
-   Refonte v3 : bibliothèques, recherche, fiches
+   Redesign v3: libraries, search, detail pages
    --------------------------------------------------------------------- */
-/* Index A-Z : bruit visuel absent de Netflix */
+/* A-Z index: visual noise that Netflix does not have */
 .alphaPicker,
 .alphaPicker-fixed {
   display: none !important;
 }
 
-/* Grilles (bibliothèques, recherche, personnes) : titres à gauche, discrets */
+/* Grids (libraries, search, people): titles on the left, discreet */
 .cardTextCentered {
   text-align: left !important;
 }
@@ -992,7 +993,7 @@ progress::-moz-progress-bar {
   }
 }
 
-/* Recherche : champ net, sans cadre lourd */
+/* Search: clean field, no heavy frame */
 .searchFields .emby-input,
 .searchfields-txtSearch {
   min-height: 48px;
@@ -1020,7 +1021,7 @@ progress::-moz-progress-bar {
   color: #fff !important;
 }
 
-/* Fiches : on retire les étiquettes (longues, en anglais) pour aérer */
+/* Detail pages: labels removed (long, in English) to give some air */
 .itemDetailPage .itemTags {
   display: none !important;
 }
@@ -1034,7 +1035,7 @@ progress::-moz-progress-bar {
     text-decoration: underline;
   }
 }
-/* Distribution : vignettes un peu plus compactes */
+/* Cast: slightly more compact tiles */
 .itemDetailPage .personCard .cardBox {
   width: 100%;
 }
@@ -1048,7 +1049,7 @@ progress::-moz-progress-bar {
 }
 
 /* ---------------------------------------------------------------------
-   Connexion : mur d'affiches (créé par jellyflair.js)
+   Login: poster wall (created by jellyflair.js)
    --------------------------------------------------------------------- */
 .sf-wall {
   position: fixed;
@@ -1094,7 +1095,7 @@ body.sf-on-login #loginPage .manualLoginForm {
   .sf-wall { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); opacity: 0.4; }
 }
 
-/* Connexion : boutons secondaires lisibles par-dessus le mur d'affiches */
+/* Login: secondary buttons readable over the poster wall */
 body.sf-on-login #loginPage .readOnlyContent button.raised {
   background: rgba(0, 0, 0, 0.78) !important;
   color: #d0d0d0 !important;
@@ -1107,7 +1108,7 @@ body.sf-on-login #loginPage .readOnlyContent button.raised {
   }
 }
 
-/* Correctifs : index A-Z (classe MUI réelle) et formulaire de connexion sur petits écrans */
+/* Fixes: A-Z index (real MUI class) and login form on small screens */
 [class*="alphaPicker"] {
   display: none !important;
 }
@@ -1125,7 +1126,7 @@ body.sf-on-login #loginPage .readOnlyContent button.raised {
   }
 }
 
-/* Écran de démarrage : logo Jellyflair à la place du logo Jellyfin (bureau et mobile) */
+/* Splash screen: Jellyflair logo instead of the Jellyfin logo (desktop and mobile) */
 .splashLogo,
 .splashLogo:not(.x) {
     background-image: url(@@LOGOFILE@@) !important;
@@ -1138,11 +1139,11 @@ body.sf-on-login #loginPage .readOnlyContent button.raised {
 
 
 /* =====================================================================
-   Refonte « Netflix TV » : barre latérale, bannière détaillée,
-   vignettes larges avec cadre blanc (d'après l'interface TV de Netflix)
+   "Netflix TV" redesign: side bar, detailed banner,
+   wide tiles with a white frame (modeled on Netflix's TV interface)
    ===================================================================== */
 
-/* --- Barre latérale gauche (créée par jellyflair.js, ordinateur seulement) --- */
+/* --- Left side bar (created by jellyflair.js, desktop only) --- */
 .sf-rail {
   position: fixed;
   inset: 0 auto 0 0;
@@ -1164,7 +1165,7 @@ body.sf-rail-on .MuiAppBar-root {
   left: 88px !important;
   width: calc(100% - 88px) !important;
 }
-/* Les liens texte de la barre du haut sont remplacés par la barre latérale */
+/* The text links of the top bar are replaced by the side bar */
 body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href="#/"]) {
   display: none !important;
 }
@@ -1199,7 +1200,7 @@ body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href=
   outline-offset: -6px;
 }
 
-/* --- Bannière : étiquette, méta, accroche, résumé --- */
+/* --- Banner: label, meta, tagline, summary --- */
 .sf-hero-content {
   width: min(46vw, 48em);
 }
@@ -1273,7 +1274,7 @@ body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href=
     linear-gradient(77deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0) 66%);
 }
 
-/* --- Rangées : grandes vignettes paysage, 5 par écran --- */
+/* --- Rows: large landscape tiles, 5 per screen --- */
 @media (min-width: 50em) {
   .layout-desktop .homePage .overflowBackdropCard {
     width: calc((100vw - 88px - 4vw) / var(--sf-per-row, 5.25)) !important;
@@ -1288,7 +1289,7 @@ body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href=
   color: #fff !important;
 }
 
-/* Pastille « S » rouge en haut à gauche de chaque vignette */
+/* Red "S" badge at the top left of each tile */
 .homePage .cardScalable::before {
   content: "@@INITIAL@@";
   position: absolute;
@@ -1303,7 +1304,7 @@ body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href=
   pointer-events: none;
 }
 
-/* Sélection : léger zoom + ombre (pas de cadre) */
+/* Selection: slight zoom + shadow (no frame) */
 @media (hover: hover) and (pointer: fine) {
   .homePage .emby-scroller {
     padding-top: 1.2em !important;
@@ -1330,10 +1331,10 @@ body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href=
 
 
 /* =====================================================================
-   Correctifs v2 : bannière à la bonne taille + animations
+   Fixes v2: banner at the right size + animations
    ===================================================================== */
 
-/* --- Bannière : plus haute, contenu compact (rien n'est rogné en haut) --- */
+/* --- Banner: taller, compact content (nothing is cropped at the top) --- */
 .sf-hero {
   height: min(62vw, 86vh);
   min-height: 28em;
@@ -1379,8 +1380,8 @@ body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href=
   margin-top: -7vw;
 }
 
-/* --- Animations de la bannière --- */
-/* Zoom lent sur l'image active (l'état de repos reste zoomé : pas de saut au fondu) */
+/* --- Banner animations --- */
+/* Slow zoom on the active image (the resting state stays zoomed: no jump on fade) */
 .sf-hero-bg img {
   transform: scale(1.08);
   transition: opacity 1100ms ease;
@@ -1392,7 +1393,7 @@ body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href=
   from { transform: scale(1); }
   to   { transform: scale(1.08); }
 }
-/* Texte : chaque bloc arrive l'un après l'autre */
+/* Text: each block arrives one after the other */
 .sf-hero-content.sf-in {
   animation: none;
 }
@@ -1408,7 +1409,7 @@ body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href=
   from { opacity: 0; transform: translateY(18px); }
   to   { opacity: 1; transform: none; }
 }
-/* Points : le point actif se remplit pendant le temps avant le suivant */
+/* Dots: the active dot fills up during the time before the next one */
 .sf-hero-dot {
   position: relative;
   width: 26px;
@@ -1433,7 +1434,7 @@ body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href=
   from { transform: scaleX(0); }
   to   { transform: scaleX(1); }
 }
-/* Boutons : léger rebond au survol, enfoncement au clic */
+/* Buttons: slight bounce on hover, press-in on click */
 .sf-btn {
   transition: background-color 150ms ease, transform 200ms cubic-bezier(0.3, 0.7, 0.3, 1.3);
 }
@@ -1442,7 +1443,7 @@ body.sf-rail-on .MuiAppBar-root .MuiToolbar-root > .MuiStack-root > a:not([href=
 }
 .sf-btn:active { transform: scale(0.96); }
 
-/* --- Barre latérale --- */
+/* --- Side bar --- */
 body.sf-rail-on .sf-rail {
   animation: sf-rail-entre 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -1465,7 +1466,7 @@ body.sf-rail-on .sf-rail {
   to   { transform: scaleY(1); }
 }
 
-/* --- Rangées : les vignettes arrivent en cascade --- */
+/* --- Rows: tiles arrive in a cascade --- */
 .homePage .itemsContainer > .card {
   animation: sf-carte 520ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
@@ -1486,7 +1487,7 @@ body.sf-rail-on .sf-rail {
   transition: transform 260ms cubic-bezier(0.3, 0.7, 0.3, 1), box-shadow 260ms ease !important;
 }
 
-/* --- Fiches et grilles --- */
+/* --- Detail pages and grids --- */
 .sf-detail-backdrop img {
   transform: scale(1.06);
 }
@@ -1511,7 +1512,7 @@ body.sf-rail-on .sf-rail {
 
 
 /* =====================================================================
-   Options (theme.conf) : classes posées sur <body> par theme.js
+   Options (theme.conf): classes set on <body> by theme.js
    ===================================================================== */
 body.sf-no-badge .homePage .cardScalable::before { display: none; }
 body.sf-no-anim .sf-hero-bg img,
@@ -1529,7 +1530,7 @@ body.sf-no-anim .homePage .cardFooter {
 }
 body.sf-no-anim .homePage .card:hover .cardBox { transform: none !important; }
 
-/* Barre latérale : beaucoup de bibliothèques → les icônes se resserrent, puis la barre défile */
+/* Side bar: many libraries → the icons tighten, then the bar scrolls */
 .sf-rail {
   overflow-y: auto;
   scrollbar-width: none;
@@ -1541,7 +1542,7 @@ body.sf-no-anim .homePage .card:hover .cardBox { transform: none !important; }
 }
 body.sf-rail-on .sf-rail { justify-content: safe center; }
 
-/* « Ma liste » vide */
+/* Empty "My List" */
 .sf-empty {
   display: flex;
   flex-direction: column;
@@ -1559,7 +1560,7 @@ body.sf-rail-on .sf-rail { justify-content: safe center; }
 .sf-empty p { margin: 0 0 0.8em; font-size: 1.05em; line-height: 1.5; }
 .sf-empty .sf-btn { text-decoration: none; }
 
-/* Barre latérale : se déploie au survol avec le nom de chaque entrée (comme Netflix TV) */
+/* Side bar: expands on hover with the name of each entry (like Netflix TV) */
 .sf-rail {
   transition: width 240ms cubic-bezier(0.3, 0.7, 0.2, 1), background-color 240ms ease;
 }

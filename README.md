@@ -13,7 +13,6 @@ It never modifies the Jellyfin image: it patches a *copy* of the web UI at each 
 
 ![Left rail (expanded)](docs/screenshots/rail.png)
 
-> 🇫🇷 Version française : [README.fr.md](README.fr.md)
 
 ## Features
 
@@ -89,8 +88,20 @@ Edit `theme.conf`, then `docker restart jellyfin` (changes apply on every start;
 
 ## Updating
 
-- **Jellyfin**: `docker compose pull jellyfin && docker compose up -d jellyfin` (with your `-f` flags), then `sh tools/check.sh`. If a Jellyfin release changes its UI structure the theme degrades gracefully (never a broken screen) and `check.sh` warns you.
-- **The theme**: `git pull` then `docker restart jellyfin`.
+**Jellyfin** (always with both compose files, otherwise the container restarts without the theme):
+
+```sh
+C="-f /path/to/your/docker-compose.yml -f /path/to/jellyflair/jellyflair.compose.yml"
+docker compose $C pull jellyfin      # downloads the new image only (nothing changes yet)
+docker compose $C up -d jellyfin     # recreates the container: start.sh re-patches the NEW web UI
+sh tools/check.sh                    # everything should say OK
+sh tools/tv-apps.sh                  # only if you use the LG / Samsung TV apps
+```
+
+The theme lives outside the image (mounted folder + entrypoint), so it survives updates.
+If a Jellyfin release changes its UI structure, the theme degrades gracefully (never a broken screen) and `check.sh` warns you.
+
+**The theme**: `git pull`, then `docker restart jellyfin` (and `sh tools/tv-apps.sh` for the TV apps).
 
 ## Uninstall
 
