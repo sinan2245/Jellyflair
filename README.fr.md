@@ -7,6 +7,14 @@ L'image Docker de Jellyfin n'est jamais modifiée : le thème est appliqué sur 
 
 > 🇬🇧 English version: [README.md](README.md)
 
+## Aperçu
+
+![Accueil](docs/screenshots/home.png)
+
+![Fiche détaillée](docs/screenshots/details.png)
+
+![Barre de gauche (dépliée)](docs/screenshots/rail.png)
+
 ## Fonctions
 
 - Bannière : logo, % de recommandation, classification, badges HD/4K/5.1, accroche, résumé, défilement avec barres de progression

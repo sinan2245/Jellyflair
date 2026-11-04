@@ -5,7 +5,13 @@
 Everything is configurable from one small file (`theme.conf`): name, colors, language, features.
 It never modifies the Jellyfin image: it patches a *copy* of the web UI at each start, so it survives Jellyfin updates.
 
-<!-- Add screenshots here: docs/screenshots/home.png, details.png -->
+## Screenshots
+
+![Home](docs/screenshots/home.png)
+
+![Details page](docs/screenshots/details.png)
+
+![Left rail (expanded)](docs/screenshots/rail.png)
 
 > 🇫🇷 Version française : [README.fr.md](README.fr.md)
 

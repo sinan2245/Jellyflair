@@ -1,3 +1,3 @@
 # Screenshots
 
-Add `home.png`, `details.png`, `login.png` here and reference them in the README.
+`home.png`, `details.png` and `rail.png` are referenced from the READMEs.
