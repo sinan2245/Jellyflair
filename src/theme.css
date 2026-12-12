@@ -672,6 +672,29 @@ body.sf-on-detail .backdropContainer {
 .layout-mobile .itemDetailPage .detailImageContainer {
   display: none !important;
 }
+/* ...and the room Jellyfin keeps for it on the left (37.5%) goes too,
+   so the title, year and ratings are centered on the screen. */
+.layout-mobile .itemDetailPage .infoWrapper {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+/* Audio / subtitle pickers: label on one line, text cut with "…"
+   before the arrow instead of running under it */
+.layout-mobile .itemDetailPage .trackSelections .selectContainer {
+  align-items: center;
+}
+.layout-mobile .itemDetailPage .detailsGroupItem .label,
+.layout-mobile .itemDetailPage .trackSelections .selectContainer .selectLabel {
+  flex-basis: 5.6em !important;
+  white-space: nowrap;
+  line-height: 1.4 !important;
+}
+.layout-mobile .itemDetailPage .trackSelections .detailTrackSelect {
+  min-width: 0;
+  padding: 0.35em 2em 0.35em 0.5em !important;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .layout-mobile .itemDetailPage .detailRibbon {
   display: block !important;
   height: auto !important;
