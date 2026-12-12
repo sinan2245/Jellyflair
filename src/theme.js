@@ -423,6 +423,37 @@
         autoPlay(page, id);
     }
 
+    // Phone / small window: on a title page, Jellyfin shows the menu
+    // button (drawer) and drops the logo from the top bar. We put the
+    // logo back, right after the menu button, as a link to the home page.
+    function enhanceBarLogo() {
+        var bars = document.querySelectorAll('.MuiAppBar-root .MuiToolbar-root');
+        var want = /^#\/details([?\/]|$)/.test(window.location.hash || '');
+        for (var i = 0; i < bars.length; i++) {
+            var bar = bars[i];
+            var mine = bar.querySelector(':scope > .sf-bar-logo');
+            var osd = /videoOsd-appBar|dashboard-appBar/.test(bar.className);
+            var native = bar.querySelector('a[href="#/"]');
+            if (!want || osd || native) {
+                if (mine) mine.remove();
+                bar.classList.remove('sf-with-bar-logo');
+                continue;
+            }
+            bar.classList.add('sf-with-bar-logo');
+            if (mine) continue;
+            var link = document.createElement('a');
+            link.className = 'sf-bar-logo';
+            link.href = '#/home';
+            link.setAttribute('aria-label', (CFG.name || 'Home') + ' - ' + T.home);
+            // After the menu / back buttons, before the right-hand buttons
+            var ref = null;
+            for (var c = bar.firstElementChild; c; c = c.nextElementSibling) {
+                if (c.tagName !== 'BUTTON') { ref = c; break; }
+            }
+            bar.insertBefore(link, ref);
+        }
+    }
+
     // Details page backdrop: set by us, at the right size, with
     // a fade-in once loaded (no black background or jump).
     function addBackdrop(page, item, a) {
@@ -671,6 +702,7 @@
         try { enhanceFavorites(); } catch (e) { log(e); }
         try { enhanceHome(); } catch (e) { log(e); }
         try { enhanceDetail(); } catch (e) { log(e); }
+        try { enhanceBarLogo(); } catch (e) { log(e); }
         try { enhanceLogin(); } catch (e) { log(e); }
         try {
             var on = false, ps = document.querySelectorAll('.itemDetailPage');

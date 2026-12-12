@@ -129,6 +129,35 @@ html,
   background-color: var(--sf-rouge) !important;
 }
 
+/* Phone, title page: Jellyfin replaces the logo with the menu button;
+   jellyflair.js puts the logo back next to it (.sf-bar-logo). */
+.sf-bar-logo {
+  flex: 0 1 92px;
+  min-width: 64px;
+  height: 26px;
+  margin-left: 0.25em;
+  background: url("data:@@LOGOMIME@@;base64,@@LOGO@@") left center / contain no-repeat;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.6));
+  -webkit-tap-highlight-color: transparent;
+}
+.sf-bar-logo:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+/* Logo, menu and icons stay on one line, even on narrow phones */
+.MuiAppBar-root .MuiToolbar-root.sf-with-bar-logo {
+  flex-wrap: nowrap !important;
+  padding-left: max(0.5em, env(safe-area-inset-left)) !important;
+  padding-right: max(0.5em, env(safe-area-inset-right)) !important;
+}
+.MuiAppBar-root .MuiToolbar-root.sf-with-bar-logo > div {
+  min-width: 0;
+}
+.MuiAppBar-root .MuiToolbar-root.sf-with-bar-logo > .MuiIconButton-root {
+  padding: 8px !important;
+}
+
 /* Legacy bar (login pages, TV) */
 .skinHeader,
 .skinHeader.semiTransparent {
@@ -637,13 +666,11 @@ body.sf-on-detail .backdropContainer {
 .layout-mobile .sf-detail-backdrop::after {
   background: linear-gradient(to top, var(--sf-fond) 0%, rgba(0, 0, 0, 0.65) 22%, rgba(0, 0, 0, 0) 55%);
 }
-/* The poster stays visible, placed at the bottom left of the image */
+/* No poster on phones: Jellyfin pins it to the bottom of the info block
+   (position: absolute; bottom: 0), so it ended up floating over the
+   director / writers list. The backdrop and the title logo are enough. */
 .layout-mobile .itemDetailPage .detailImageContainer {
-  display: block !important;
-}
-.layout-mobile .itemDetailPage .detailImageContainer .card {
-  max-width: 28vw;
-  z-index: 3;
+  display: none !important;
 }
 .layout-mobile .itemDetailPage .detailRibbon {
   display: block !important;
